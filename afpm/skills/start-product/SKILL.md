@@ -1,20 +1,23 @@
 ---
 name: start-product
-description: Start product discovery — place the product on two axes (new/existing, commercial/internal) and capture its context plus a tagged, ranked list of unverified beliefs into product/overview.md, the context every other skill reads
+description: Start product discovery — place the product on two axes (new/existing, commercial/internal) and capture its context plus a tagged, ranked list of unverified beliefs into docs/product/overview.md, the context every other skill reads
 argument-hint: "[product name or one-line idea; empty to be interviewed]"
 disable-model-invocation: true
 ---
 
 # /start-product
 
-Create `product/overview.md` — the product context every other skill reads. The deliverable is small; the value is in the last section: the user's unverified beliefs, tagged and ranked, which the rest of the loop exists to test.
+Create `docs/product/overview.md` — the product context every other skill reads. The deliverable is small; the value is in the last section: the user's unverified beliefs, tagged and ranked, which the rest of the loop exists to test.
 
 Input: $ARGUMENTS
+
+**Product root.** `docs/product/` is the default location, not a fixed path. Before reading or writing, resolve the real root: a location declared in the repo's `CLAUDE.md` or `AGENTS.md` wins, then an existing `docs/product/`, then an existing `product/` at the repo root; with none, create `docs/product/` on first write. Read every `docs/product/…` path in this skill against that root. If the root is still in the flat v1 layout (`specs/`, `insights/`, `interviews/`… directly under it, or dated files directly inside `opportunities/`), say so in one line and suggest `/migrate-layout` before writing anything. After saving a file under `opportunities/` or `features/`, refresh `tree.md`. Details in the `product-layout` skill.
 
 ## Workflow
 
 1. **Check what already exists.**
-   - `product/overview.md` already there → offer to review and update it instead of overwriting; never silently replace it.
+   - **The product root.** Resolve it as the note above describes. When none exists yet, say in one line where it will be created — `docs/product/` by default — and take another location if the user names one; never turn it into a question that holds up the interview.
+   - `docs/product/overview.md` already there → offer to review and update it instead of overwriting; never silently replace it.
    - The repo has product context (README, docs, specs): read it, but treat it as hypothesis, not fact. Present what was inferred point by point, naming the source file for each ("from `README.md` I gather that…"), and ask the user to confirm or correct before any of it goes into the overview — documents can be stale or aspirational; only the user knows which.
    - Nothing anywhere: start from the arguments (or ask for the idea in one line) and interview the user briefly — a few questions, one at a time, not a form.
 
@@ -43,7 +46,7 @@ Input: $ARGUMENTS
 
    Rank by impact × uncertainty: the belief that would change the product most if proven wrong, and has the least evidence behind it, goes first. Name belief #1 as the first to attack — in conversation and in the overview.
 
-8. **Draft, show, confirm, save** to `product/overview.md` (no timestamp prefix — the overview is the one living artifact, edited in place):
+8. **Draft, show, confirm, save** to `docs/product/overview.md` (no timestamp prefix — the overview is the one living artifact, edited in place):
 
    ```markdown
    # {Product name}
@@ -73,9 +76,12 @@ Input: $ARGUMENTS
    - …
    ```
 
+   Then offer, with approval, to add the one-line location declaration to the repo's `CLAUDE.md` (or `AGENTS.md`), as the `product-layout` skill words it — required when the user chose a location other than `docs/product/`, recommended otherwise: it is what tells a coding agent where the product's reasons live before it plans a change.
+
 9. **Close with the next step in one line, by mode:**
    - **New** → `/generate-personas`. If the beliefs raise market questions (does this already exist? what does it cost?), mention `/research-market` as an optional detour before the personas.
    - **Existing, with a bet at problem level** ("improve X for Y", a strategy line, a signal without a solution) → `/frame-opportunity` to frame it before any solution is chosen.
+   - **New or existing, when what started all this is a request that came down decided and with a date** ("build this — when will it be ready?", stated by the user or found in the repo's context) → `/take-request` to name the bet behind it and draft the reply. It comes before the other closes.
    - **Existing, with a decided feature in mind** → `/clarify-idea` to turn it into a brief (it will ask which opportunity the feature answers; "none" is a valid, recorded answer).
    - **Existing, no specific bet yet** → attack belief #1: `/derive-personas` if the repo holds real evidence; otherwise `/design-interview` — the users exist and are reachable, so go talk to them about belief #1. Mention `/generate-personas` only as an optional rehearsal if the PM wants to practice the interview before facing real users.
 

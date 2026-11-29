@@ -9,6 +9,8 @@ An opportunity is a problem for a segment; a solution is one of many answers to 
 
 The skill that runs it is `/explore-solutions`; it feeds `/design-solution-tests`, which tests the riskiest belief of each alternative that came out before anything is built (see the `solution-testing` skill). **Chosen means chosen for testing**, not for building: the exploration is not a spec and not a test design; it ends with a decision, the value proposition of what was chosen, and one line per alternative under test saying which belief has to be tested and why.
 
+**Product root.** `docs/product/` is the default location, not a fixed path. Before reading or writing, resolve the real root: a location declared in the repo's `CLAUDE.md` or `AGENTS.md` wins, then an existing `docs/product/`, then an existing `product/` at the repo root; with none, create `docs/product/` on first write. Read every `docs/product/…` path in this skill against that root. If the root is still in the flat v1 layout (`specs/`, `insights/`, `interviews/`… directly under it, or dated files directly inside `opportunities/`), say so in one line and suggest `/migrate-layout` before writing anything. After saving a file under `opportunities/` or `features/`, refresh `tree.md`. Details in the `product-layout` skill.
+
 ## Language
 
 Write the solutions file in the language of the conversation. Filter ratings, the note `pain evidenced, relief not tested`, provenance labels, `status:` values, outcome values (`chosen`, `discarded`, `parked`), and belief tags are fixed English tokens, like `source:` values.
@@ -16,18 +18,26 @@ Write the solutions file in the language of the conversation. Filter ratings, th
 ## The tree as files
 
 ```
-product/overview.md          outcome + [product] beliefs
-product/opportunities/       one problem for one segment, with signals  → [opportunity: {slug}] beliefs
-product/solutions/           alternatives compared for one opportunity, and the ones chosen for testing → proposes [feature: {slug}] beliefs
-product/tests/               solution tests: design, results, decision per alternative (see `solution-testing`)
-product/ideas/               clarified idea briefs — the path without exploration → [feature: {slug}] beliefs
-product/specs/ → product/exposure-plans/
-product/metrics/             the AARS metrics of each feature: audience, signal, threshold, target, events (see `product-metrics`)
-product/data/                usage exports and feedback corpora that enter the analyses (input, never edited)
-product/insights/            … + metrics analyses (metrics-) and feedback analyses (feedback-)
+docs/product/
+├── overview.md                  outcome + [product] beliefs — the single belief registry
+├── tree.md                      the tree as a generated view (see `product-layout`)
+├── opportunities/{slug}/
+│   ├── brief.md                 one problem for one segment, with signals  → [opportunity: {slug}] beliefs
+│   ├── solutions.md             alternatives compared for this opportunity, and the ones chosen for testing → proposes [feature: {slug}] beliefs (see `solution-exploration`)
+│   ├── solution-tests.md        solution tests: design, results, decision per alternative (see `solution-testing`)
+│   └── materials/{test-slug}/   the material of one test
+├── features/{slug}/
+│   ├── request.md               a request as it arrived, with the bet behind it (`/take-request`)
+│   ├── idea.md                  clarified idea brief — the path without exploration, with a parent opportunity (optional, declared) → [feature: {slug}] beliefs
+│   ├── spec.md → exposure-plan.md
+│   ├── metrics.md               the AARS metrics of the feature: audience, signal, threshold, target, events (see `product-metrics`)
+│   └── reviews/                 dated critiques, metrics analyses, and feedback analyses of this feature
+└── evidence/                    collected and learned across features: interviews, surveys, research, journeys, insights, and data/ (usage exports and feedback corpora — input, never edited)
 ```
 
-One solutions file per exploration, named after the opportunity. The tests file that descends from it (`product/tests/`) tests the riskiest belief of each alternative under test; the spec is written from the solutions file and the analyzed tests file, and links them under *Alternatives considered* and *Tested before spec*. `/clarify-idea` is the path **without** exploration — an idea that arrives already decided; an idea brief written over an explored alternative inherits its comparison and value proposition by reference and declares whether the alternative was tested. Skipping the exploration is allowed and declared: the idea brief records `solutions explored: no (declared)`.
+A feature links to its opportunity by reference — the `opportunity:` field of its request or idea brief, the solutions file its spec inherits from — never by folder: the opportunity level is optional, and one opportunity may spawn several features.
+
+One solutions file per opportunity, `solutions.md` in the opportunity's folder; a later round of exploration is added to the same file as a dated section. The tests file that descends from it (`solution-tests.md`, in the same folder) tests the riskiest belief of each alternative under test; the spec is written from the solutions file and the analyzed tests file, and links them under *Alternatives considered* and *Tested before spec*. `/clarify-idea` is the path **without** exploration — an idea that arrives already decided; an idea brief written over an explored alternative inherits its comparison and value proposition by reference and declares whether the alternative was tested. Skipping the exploration is allowed and declared: the idea brief records `solutions explored: no (declared)`.
 
 ## A real alternative vs. a variation
 
@@ -49,7 +59,7 @@ Each alternative is judged on three questions. Each judgment is one of `strong |
 
 | Filter        | The question                                                                 | What counts as evidence                                                                 | Who owns the judgment |
 | ------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | --------------------- |
-| **Desirable** | Does it relieve the pain the evidence shows, for the persona that suffers it, better than the workaround? | **Solution evidence**: someone reacted to this solution or to one very like it (a test in `product/tests/`, a validation interview with real users, usage of a close substitute), `real` / `survey` first. **Problem evidence** — insights and survey analyses about the pain — supports `mixed` at most, with the note `pain evidenced, relief not tested`; synthetic evidence makes it promising, never strong | PM — defends it |
+| **Desirable** | Does it relieve the pain the evidence shows, for the persona that suffers it, better than the workaround? | **Solution evidence**: someone reacted to this solution or to one very like it (a test in the opportunity's `solution-tests.md`, a validation interview with real users, usage of a close substitute), `real` / `survey` first. **Problem evidence** — insights and survey analyses about the pain — supports `mixed` at most, with the note `pain evidenced, relief not tested`; synthetic evidence makes it promising, never strong | PM — defends it |
 | **Feasible**  | Can it be built or put in place within the brief's constraints?             | Facts in the overview's what-we-know section, constraints in the brief, something tech already said | Tech — the PM consults; without evidence the cell reads `to check with tech`, never a guess |
 | **Viable**    | Does it move the business outcome the opportunity names?                    | Commercial: revenue, retention, upgrade signals, pricing research; internal: the sponsor's metric or a cost avoided, in the sponsor's words | PM — defends it, with the sponsor as the tertiary source |
 
@@ -70,16 +80,17 @@ Then the beliefs the alternative carries, stated falsifiably, proposed to the re
 
 ## What has to be tested
 
-The file closes the decision with one line per alternative under test: which belief has to be tested and why it is the one that would kill it. Not the test itself — what is done, with whom, the signal, the threshold, and the decision rule are designed in `/design-solution-tests` and live in `product/tests/`; writing them here would design the test around the favorite before anyone looked at the evidence per belief. Once the tests exist, the frontmatter carries `tests: {file}`; once they are analyzed, each alternative gets its outcome (`chosen`, `discarded`, `parked`) with a link to the tests file, and desirability cells that now have solution evidence are revised with the new file and provenance.
+The file closes the decision with one line per alternative under test: which belief has to be tested and why it is the one that would kill it. Not the test itself — what is done, with whom, the signal, the threshold, and the decision rule are designed in `/design-solution-tests` and live in the opportunity's `solution-tests.md`; writing them here would design the test around the favorite before anyone looked at the evidence per belief. Once the tests exist, the frontmatter carries `tests: {file}`; once they are analyzed, each alternative gets its outcome (`chosen`, `discarded`, `parked`) with a link to the tests file, and desirability cells that now have solution evidence are revised with the new file and provenance.
 
 ## File format
 
 ```markdown
 ---
+created: {YYYY-MM-DD HH:MM}
 opportunity: {slug}
 status: chosen | testing-several | back-to-research
 chosen: {alternative slug(s), or none}
-tests: {product/tests/{file}, added by /design-solution-tests}
+tests: {docs/product/opportunities/{opportunity-slug}/solution-tests.md, added by /design-solution-tests}
 ---
 
 # Solutions for: {opportunity title}
@@ -126,7 +137,7 @@ tests: {product/tests/{file}, added by /design-solution-tests}
 {Added by /analyze-solution-tests, per alternative under test: `chosen | discarded | parked` — {tests file}, result and provenance in one line.}
 ```
 
-Save to `product/solutions/{YYYY-MM-DD-HHMM}-{opportunity-slug}.md`. Three statuses: `chosen` (one alternative goes on to `/design-solution-tests`), `testing-several` (two alternatives, each with the belief that decides between them, tested in `/design-solution-tests`), `back-to-research` (none chosen; the file names the belief of the agenda that needs an answer first). With `testing-several`, one value proposition per alternative under test. The spec comes after the tests: `/write-spec` reads the solutions file and the analyzed tests file. Going straight from `chosen` to `/write-spec` is allowed only when the riskiest belief already carries `real` or `survey` evidence about the solution itself, and the close says which.
+Save to `docs/product/opportunities/{opportunity-slug}/solutions.md` (`created:` is the creation date; the file is revised in place — a later round of exploration is appended as a `## Round {YYYY-MM-DD}` section with the same parts, and the frontmatter's `status:` and `chosen:` reflect the latest round). Three statuses: `chosen` (one alternative goes on to `/design-solution-tests`), `testing-several` (two alternatives, each with the belief that decides between them, tested in `/design-solution-tests`), `back-to-research` (none chosen; the file names the belief of the agenda that needs an answer first). With `testing-several`, one value proposition per alternative under test. The spec comes after the tests: `/write-spec` reads the solutions file and the analyzed tests file. Going straight from `chosen` to `/write-spec` is allowed only when the riskiest belief already carries `real` or `survey` evidence about the solution itself, and the close says which.
 
 ## Anti-patterns
 

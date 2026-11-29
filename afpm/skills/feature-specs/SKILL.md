@@ -7,6 +7,8 @@ description: Structure and quality bar for evidence-grounded feature specs — p
 
 A feature spec in this method is a **bet backed by evidence**, not an enterprise PRD. It stays short enough to critique in one sitting and carries everything the downstream skills need: personas critique it, and the exposure plan is derived from its hypothesis. Nothing in the spec floats free — every claim traces to an insight, and through it to a quote from an interview.
 
+**Product root.** `docs/product/` is the default location, not a fixed path. Before reading or writing, resolve the real root: a location declared in the repo's `CLAUDE.md` or `AGENTS.md` wins, then an existing `docs/product/`, then an existing `product/` at the repo root; with none, create `docs/product/` on first write. Read every `docs/product/…` path in this skill against that root. If the root is still in the flat v1 layout (`specs/`, `insights/`, `interviews/`… directly under it, or dated files directly inside `opportunities/`), say so in one line and suggest `/migrate-layout` before writing anything. After saving a file under `opportunities/` or `features/`, refresh `tree.md`. Details in the `product-layout` skill.
+
 ## Language
 
 Write the spec in the language of the conversation — the language the user is writing in now. Evidence files in another language (insights, transcripts, research) do not change it: quotes stay verbatim in their original language, everything around them follows the conversation.
@@ -19,6 +21,7 @@ Downstream skills (`/critique-spec`, `/slice-feature`, `/design-metrics`, `/revi
 
 ```markdown
 # {Feature name}
+created: {YYYY-MM-DD HH:MM}
 
 ## Problem
 {2–4 sentences: the pain, its cost, and why now.}
@@ -51,29 +54,29 @@ We're wrong if {observable signal}.
 
 ## Alternatives considered
 {Only when the idea comes from `/explore-solutions`. One link and one line per alternative — the comparison lives in the solutions file, not here.}
-Explored in: product/solutions/{file}
+Explored in: docs/product/opportunities/{opportunity-slug}/solutions.md
 - {alternative} — discarded: {reason}
 - {alternative} — parked: {reason}
 
 ## Tested before spec
 {Only when the alternative has a tests file. One link and one line per test — the analysis lives in the tests file, not here. A spec decision that changed what a test covered says so.}
-Tested in: product/tests/{file}
+Tested in: docs/product/opportunities/{opportunity-slug}/solution-tests.md
 - T1 {test name} — passed (real, n=…) · {belief}
 - T2 {test name} — failed (synthetic, rehearsal) · {belief}
 - {or} riskiest belief not tested (declared)
 - {if applicable} T{n} — result no longer applies: {what this spec changed}
 
-Metrics: product/metrics/{file}
+Metrics: docs/product/features/{slug}/metrics.md
 {Only once `/design-metrics` has defined them — one line, the metrics are never repeated here. Without a Tested-before-spec section, the line goes right after the Hypothesis.}
 
 ## Assumptions
-{References to `product/overview.md` — the single belief registry; the spec keeps no separate list.}
+{References to `docs/product/overview.md` — the single belief registry; the spec keeps no separate list.}
 - [feature: {slug}] [{risk}] {belief as registered} {— owner: {role}, only when it differs from the default}
 ```
 
 ## Assumptions and risk
 
-Assumptions live in `product/overview.md` — the single belief registry — tagged `[feature: {slug}]`; the spec's Assumptions section references them and never keeps its own list. New assumptions surfaced while drafting are proposed to the registry with the user's approval. Classify each by risk, one of four fixed English tokens:
+Assumptions live in `docs/product/overview.md` — the single belief registry — tagged `[feature: {slug}]`; the spec's Assumptions section references them and never keeps its own list. New assumptions surfaced while drafting are proposed to the registry with the user's approval. Classify each by risk, one of four fixed English tokens:
 
 | Risk | The question it carries | Default owner |
 | --------------- | ------------------------------------------------------------ | ------------- |
@@ -94,9 +97,10 @@ The owner derives from the risk; write it down only when the real owner differs 
 - **Alternatives are linked, not re-argued.** When the idea descends from a solutions file, the spec says which alternatives lost and why in one line each and links the file; it never rewrites the comparison. A spec whose idea skipped the exploration omits the section — the idea brief already records `solutions explored: no (declared)`.
 - **What was tested is fixed.** When the alternative has a tests file (see the `solution-testing` skill), the spec links it under *Tested before spec* with one line per test — result and provenance — and keeps the tested version: the mechanism, who does what, the behavior measured, the segment. A spec decision that changes one of them invalidates that test's result; the spec says so in the same section (`result no longer applies`), and the belief is unverified again for the new version. An alternative that came from an exploration and was never tested declares it: `riskiest belief not tested (declared)`.
 - **The spec is written from a tested alternative without an idea brief.** When the bet is a solutions file plus its analyzed tests file, the opportunity, the persona, the value proposition, what it replaces, and the smallest version come from those files by reference; the spec asks only the detail decisions that remain.
-- **Metrics are linked, not repeated.** Once the feature's AARS metrics exist (see the `product-metrics` skill), the spec carries one `Metrics: product/metrics/{file}` line next to *Tested before spec*; the definitions live in the metrics file.
+- **From a request, say what is assumed.** A spec written from a request (`request.md` in the feature's folder) usually has no insight or interview behind it. It opens with one `Request:` line — the file, who asked, the date — right under `created:`. Its evidence is the request itself: the trigger and what the requester said, cited as that. Roles are the ones the request names when no persona exists. The journey is marked as assumed, in one line above its steps, instead of being presented as observed; only the bet goes to the registry, not every assumed step. Stories trace to the request. Its scope is the request's first version; what the request left for later is listed as out of scope.
+- **Metrics are linked, not repeated.** Once the feature's AARS metrics exist (see the `product-metrics` skill), the spec carries one `Metrics: docs/product/features/{slug}/metrics.md` line next to *Tested before spec*; the definitions live in the metrics file.
 - **Accessible.** Short sentences, no jargon a newcomer to the product would trip on.
 
 ## Location
 
-Save to `product/specs/{YYYY-MM-DD-HHMM}-{slug}.md` — the timestamp is the creation date, so specs sort chronologically. Revise in place without renaming: after a critique panel, edit this file rather than creating a new one.
+Save to `docs/product/features/{slug}/spec.md` — one folder per feature, shared with its request, idea brief, exposure plan, metrics, and `reviews/`; `{slug}` is the slug the feature's `[feature: {slug}]` beliefs carry. The `created:` line under the title is the creation date (a fixed English token, like `source:`). Revise in place: after a critique panel, edit this file rather than creating a new one.

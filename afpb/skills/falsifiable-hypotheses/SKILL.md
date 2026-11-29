@@ -7,6 +7,8 @@ description: How to turn a product conviction into a falsifiable hypothesis with
 
 A conviction is something the team believes ("users want faster reports"). A hypothesis is a claim that evidence could prove wrong. Prototypes built without a falsifiable hypothesis produce demos, not learning.
 
+**Product root.** `docs/product/` is the default location, not a fixed path. Before reading or writing, resolve the real root: a location declared in the repo's `CLAUDE.md` or `AGENTS.md` wins, then an existing `docs/product/`, then an existing `product/` at the repo root; with none, create `docs/product/` on first write. Read every `docs/product/…` path in this skill against that root. If the root is still in the flat v1 layout (`specs/`, `insights/`, `interviews/`… directly under it, or dated files directly inside `opportunities/`), say so in one line and suggest `/migrate-layout` before writing anything. After saving a file under `opportunities/` or `features/`, refresh `tree.md`. Details in the `product-layout` skill.
+
 ## Language
 
 Write hypotheses and experiment docs in the language of the conversation.
@@ -15,8 +17,9 @@ Write hypotheses and experiment docs in the language of the conversation.
 
 ```markdown
 # Hypothesis: {short name}
+created: {YYYY-MM-DD HH:MM}
 
-**Tests:** {the `product/overview.md` belief this hypothesis puts at stake, quoted — omit when no belief registry exists}
+**Tests:** {the `docs/product/overview.md` belief this hypothesis puts at stake, quoted — omit when no belief registry exists}
 
 **We believe that** {specific user segment, characterized by behavior or role}
 **will** {observable behavior}
@@ -45,7 +48,7 @@ For each hypothesis, define before building:
 2. **Instrumentation** — which events/records capture the signal, and where they'll be stored (analytics events, database rows, form submissions).
 3. **Decision rule** — advance / iterate / stop, mapped to signal outcomes, written down in advance.
 
-Save to `product/hypotheses/{slug}.md`. When the experiment concludes, append an **Outcome** section: observed signal, decision taken, and what was learned — this becomes the evidence trail for the final presentation. If the hypothesis cites a `product/overview.md` belief, the Outcome is also that belief's verdict: propose annotating it on its own line — `— confirmed/contradicted/weakened by [hypotheses file] (date)`, fixed English keywords — with the user's approval, never silently.
+Save to `docs/product/features/{slug}/hypothesis.md` — one folder per feature, shared with its spec, exposure plan, and metrics when they exist — with a `created: {YYYY-MM-DD HH:MM}` line under the title. When the experiment concludes, append an **Outcome** section: observed signal, decision taken, and what was learned — this becomes the evidence trail for the final presentation. If the hypothesis cites a `docs/product/overview.md` belief, the Outcome is also that belief's verdict: propose annotating it on its own line — `— confirmed/contradicted/weakened by [hypothesis file] (date)`, fixed English keywords — with the user's approval, never silently.
 
 ## Anti-patterns
 

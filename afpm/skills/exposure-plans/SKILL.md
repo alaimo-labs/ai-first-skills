@@ -7,6 +7,8 @@ description: How to build an Exposure Plan — an ordered set of accumulative re
 
 An Exposure Plan turns a feature spec's hypothesis into an ordered set of reveal levels. Each level adds a visible layer of the product and tests one belief. It answers: what becomes visible, in what order, to whom, under what belief.
 
+**Product root.** `docs/product/` is the default location, not a fixed path. Before reading or writing, resolve the real root: a location declared in the repo's `CLAUDE.md` or `AGENTS.md` wins, then an existing `docs/product/`, then an existing `product/` at the repo root; with none, create `docs/product/` on first write. Read every `docs/product/…` path in this skill against that root. If the root is still in the flat v1 layout (`specs/`, `insights/`, `interviews/`… directly under it, or dated files directly inside `opportunities/`), say so in one line and suggest `/migrate-layout` before writing anything. After saving a file under `opportunities/` or `features/`, refresh `tree.md`. Details in the `product-layout` skill.
+
 ## Core mental model
 
 - **Build ≠ Reveal.** The Exposure Plan controls what becomes visible, independent of how the code lands. Default mechanism: build whole, flip layers on with feature flags. Incremental development (no flags, ship each layer as built) is a lighter alternative only when every level exposes to the entire deployment population AND the coding agent maintains context across iterations. The plan suggests a mechanism; engineering owns the final call.
@@ -75,7 +77,7 @@ Otherwise recommend one: **feature flags** by default; **incremental** only when
 
 ## Output
 
-Markdown, saved to `product/exposure-plans/{YYYY-MM-DD-HHMM}-{spec-slug}.md` (timestamp = creation date; revise in place without renaming). No preamble, no closing fluff — the document IS the response.
+Markdown, saved to `docs/product/features/{slug}/exposure-plan.md` — `{slug}` is the feature's folder, the one that holds the spec or hypothesis being sliced — with a `created: {YYYY-MM-DD HH:MM}` line under the title; revise in place. No preamble, no closing fluff — the document IS the response.
 
 ## Anti-patterns
 

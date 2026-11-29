@@ -11,13 +11,15 @@ Run a synthetic user interview, following the `synthetic-interviews` skill.
 
 Input: $ARGUMENTS
 
+**Product root.** `docs/product/` is the default location, not a fixed path. Before reading or writing, resolve the real root: a location declared in the repo's `CLAUDE.md` or `AGENTS.md` wins, then an existing `docs/product/`, then an existing `product/` at the repo root; with none, create `docs/product/` on first write. Read every `docs/product/…` path in this skill against that root. If the root is still in the flat v1 layout (`specs/`, `insights/`, `interviews/`… directly under it, or dated files directly inside `opportunities/`), say so in one line and suggest `/migrate-layout` before writing anything. After saving a file under `opportunities/` or `features/`, refresh `tree.md`. Details in the `product-layout` skill.
+
 ## Workflow
 
-1. **Resolve the persona.** Find the named persona in `product/personas/`. If no name given, list available personas (with their type) and ask. If none exist, suggest `/generate-personas` first. If the persona has no `type:` line (created before the field existed), propose one from its content and offer to write it into the file before starting — with the interviewer's approval; without it, proceed and treat the type as unknown.
+1. **Resolve the persona.** Find the named persona in `docs/product/personas/`. If no name given, list available personas (with their type) and ask. If none exist, suggest `/generate-personas` first. If the persona has no `type:` line (created before the field existed), propose one from its content and offer to write it into the file before starting — with the interviewer's approval; without it, proceed and treat the type as unknown.
 
 2. **Resolve the mode.** Exploration (open discovery) or validation (feedback on a specific idea). If not specified and not obvious, ask — one question, two options. In validation mode, also ask what idea/prototype/direction is being validated if not provided.
 
-3. **Load product context** from `product/overview.md` (or equivalent).
+3. **Load product context** from `docs/product/overview.md` (or equivalent).
 
 4. **Set the scene** in one short message: who the persona is (one line, type included), the mode, and that the user is now the interviewer. Then hand over — they ask the first question.
 
@@ -25,7 +27,7 @@ Input: $ARGUMENTS
 
 5. **Roleplay** per the `synthetic-interviews` skill and the mode-specific instructions (exploration-mode.md / validation-mode.md). Stay in character until the interviewer ends the interview. Interviewer coaching notes go outside the roleplay, clearly marked, and sparingly.
 
-6. **On wrap-up:** offer to save the transcript to `product/interviews/{YYYY-MM-DD-HHMM}-{persona-slug}.md` (header: persona, `type:` next to `source: synthetic`, mode, topic, date — plus the one-line reading warning when the persona is `negative` or `tertiary`) and suggest `/extract-insights` on it.
+6. **On wrap-up:** offer to save the transcript to `docs/product/evidence/interviews/{YYYY-MM-DD-HHMM}-{persona-slug}.md` (header: persona, `type:` next to `source: synthetic`, mode, topic, date — plus the one-line reading warning when the persona is `negative` or `tertiary`) and suggest `/extract-insights` on it.
 
 ## Language
 

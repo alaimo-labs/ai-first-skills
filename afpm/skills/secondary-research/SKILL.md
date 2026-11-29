@@ -7,6 +7,8 @@ description: How to do secondary research and benchmarking for product discovery
 
 Secondary research gathers what is already known about a market: competitors, alternatives, pricing, trends. It reduces uncertainty about the **market**; it cannot verify your beliefs about **your users** — those still need interviews and surveys. Keep that boundary explicit in every deliverable.
 
+**Product root.** `docs/product/` is the default location, not a fixed path. Before reading or writing, resolve the real root: a location declared in the repo's `CLAUDE.md` or `AGENTS.md` wins, then an existing `docs/product/`, then an existing `product/` at the repo root; with none, create `docs/product/` on first write. Read every `docs/product/…` path in this skill against that root. If the root is still in the flat v1 layout (`specs/`, `insights/`, `interviews/`… directly under it, or dated files directly inside `opportunities/`), say so in one line and suggest `/migrate-layout` before writing anything. After saving a file under `opportunities/` or `features/`, refresh `tree.md`. Details in the `product-layout` skill.
+
 ## Language
 
 Write the research in the language of the conversation. Quotes from sources stay in their original language, translated inline when useful.
@@ -41,7 +43,7 @@ Per competitor, capture: who it's for, core value proposition, pricing, notable 
 
 ## Mapping back to beliefs
 
-The payoff step: for each unverified belief in `product/overview.md` the research touched — whatever its scope tag, `[product]`, `[opportunity: {slug}]`, or `[feature: {slug}]` — state whether the findings **support**, **contradict**, or **say nothing**. When an opportunity brief in `product/opportunities/` is in play, its research agenda says which beliefs the run was meant to resolve; report on those first. A contradiction doesn't kill a belief — the source's segment may differ from yours — but it raises its priority for primary research. End with the beliefs that secondary evidence cannot touch: those are the primary-research agenda — split into what a survey can count and what only interviews can explain.
+The payoff step: for each unverified belief in `docs/product/overview.md` the research touched — whatever its scope tag, `[product]`, `[opportunity: {slug}]`, or `[feature: {slug}]` — state whether the findings **support**, **contradict**, or **say nothing**. When an opportunity brief in `docs/product/opportunities/` is in play, its research agenda says which beliefs the run was meant to resolve; report on those first. A contradiction doesn't kill a belief — the source's segment may differ from yours — but it raises its priority for primary research. End with the beliefs that secondary evidence cannot touch: those are the primary-research agenda — split into what a survey can count and what only interviews can explain.
 
 ## Parallelization
 
@@ -80,4 +82,4 @@ opportunity: {slug}            <- only when the run was scoped to an opportunity
 - "A competitor exists" read as "the market is validated" — or as "the space is taken"
 - Market sizes with three significant figures sourced from a blog
 - Treating a finished benchmark as a reason to skip talking to users
-- Annotating beliefs in `product/overview.md` from secondary findings — the impact table stays in the research file; `/review-evidence` decides what, if anything, reaches the registry
+- Annotating beliefs in `docs/product/overview.md` from secondary findings — the impact table stays in the research file; `/review-evidence` decides what, if anything, reaches the registry

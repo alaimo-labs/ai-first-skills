@@ -4,7 +4,7 @@ Agent skills for closing the product loop: hypothesis → prototype → exposure
 
 ## Overview
 
-This plugin gives your coding agent the experiment-design side of product building: turn convictions into falsifiable hypotheses with behavioral success criteria, and slice what you build into exposure plans that validate beliefs layer by layer. All artifacts are plain markdown files in your repo under `product/` — no external services.
+This plugin gives your coding agent the experiment-design side of product building: turn convictions into falsifiable hypotheses with behavioral success criteria, and slice what you build into exposure plans that validate beliefs layer by layer. All artifacts are plain markdown files in your repo under `docs/product/` (or the location your repo declares) — no external services.
 
 Content is written in English; all deliverables come out in the language you work in.
 
@@ -26,6 +26,7 @@ User-invoked skills — you trigger them as slash commands; they never auto-load
 |----------|--------------|
 | `/formulate-hypothesis` | Turn an idea or conviction into a falsifiable hypothesis with an experiment design |
 | `/plan-exposure` | Build an Exposure Plan — accumulative reveal levels testing one belief each |
+| `/migrate-layout` | Move a repo from the flat v1 layout (`product/hypotheses/`, `product/specs/`…) to the v2 layout: shows the plan first, moves with history, rewrites every reference |
 
 ## Knowledge skills
 
@@ -35,20 +36,25 @@ Model-invoked — the agent loads them automatically when the topic matches.
 |-------|----------------------|
 | `falsifiable-hypotheses` | Hypothesis structure, behavioral signals, thresholds, decision rules |
 | `exposure-plans` | Build ≠ reveal, belief decomposition, level design, validations |
+| `product-layout` | Where artifacts live and how they are organized: resolving the product root, one folder per feature, file naming, the generated `tree.md`, recognizing the v1 layout |
 
 ## File conventions
 
-Artifacts live in your repo:
+Artifacts live in your repo under the **product root** — `docs/product/` by default, or the location declared in the repo's `CLAUDE.md` / `AGENTS.md`:
 
 ```
-product/
-├── overview.md          # belief registry (optional — cited and annotated by hypotheses when present)
-├── hypotheses/          # hypothesis + experiment docs (with Outcome sections)
-├── specs/               # feature specs
-└── exposure-plans/      # exposure plans
+docs/product/
+├── overview.md              # belief registry (optional — cited and annotated by hypotheses when present)
+├── tree.md                  # the features and what each one has, as a generated view
+└── features/{slug}/         # one folder per feature
+    ├── hypothesis.md        # hypothesis + experiment doc (with its Outcome section)
+    ├── spec.md              # feature spec
+    └── exposure-plan.md     # exposure plan
 ```
 
-If the repo also runs discovery (for example with the companion `afpm` plugin), `product/overview.md` acts as the single registry of unverified beliefs: `/formulate-hypothesis` cites the belief a hypothesis tests, and when the experiment's Outcome lands, proposes annotating it on the belief's own line — `— confirmed/contradicted/weakened by [file] (date)` — always with your approval.
+**Coming from v1?** Up to v1.1.0 these lived in `product/hypotheses/`, `product/specs/`, and `product/exposure-plans/`. Run `/migrate-layout` once: it shows the plan, moves the files with their history, and rewrites the references.
+
+If the repo also runs discovery (for example with the companion `afpm` plugin), `docs/product/overview.md` acts as the single registry of unverified beliefs: `/formulate-hypothesis` cites the belief a hypothesis tests, and when the experiment's Outcome lands, proposes annotating it on the belief's own line — `— confirmed/contradicted/weakened by [file] (date)` — always with your approval.
 
 ## License
 

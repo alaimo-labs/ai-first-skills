@@ -9,6 +9,8 @@ A solutions file ends with alternatives chosen **for testing**, not for building
 
 Three skills run it, one per moment, like `/design-survey` and `/analyze-survey`: `/design-solution-tests` decides what is tested and how the result is read; `/build-solution-test` builds the material one test needs; `/analyze-solution-tests` turns the results into a decision. Separating design from build protects the test: the material is built to produce the signal the design fixed, not the other way around, and whoever builds does not change what is measured.
 
+**Product root.** `docs/product/` is the default location, not a fixed path. Before reading or writing, resolve the real root: a location declared in the repo's `CLAUDE.md` or `AGENTS.md` wins, then an existing `docs/product/`, then an existing `product/` at the repo root; with none, create `docs/product/` on first write. Read every `docs/product/…` path in this skill against that root. If the root is still in the flat v1 layout (`specs/`, `insights/`, `interviews/`… directly under it, or dated files directly inside `opportunities/`), say so in one line and suggest `/migrate-layout` before writing anything. After saving a file under `opportunities/` or `features/`, refresh `tree.md`. Details in the `product-layout` skill.
+
 ## Language
 
 Write the tests file and the material in the language of the conversation (the material is shown to participants). Risk tags, test-type tokens, `status:` values, result tokens (`passed`, `failed`, `inconclusive`, `not run`), decision tokens (`continue`, `change`, `discard`), and provenance labels are fixed English tokens, like `source:` values.
@@ -44,7 +46,7 @@ For each belief, the smallest and fastest test that could refute it. If it passe
 
 Everything written **before** the test runs:
 
-- **One belief per test**, quoted as it stands in the registry (`product/overview.md`). Not in the registry yet → it is registered first, with approval.
+- **One belief per test**, quoted as it stands in the registry (`docs/product/overview.md`). Not in the registry yet → it is registered first, with approval.
 - **What is done, with whom** (segment and how many), **what material** it needs, **how long** it lasts.
 - **What is measured and the threshold** — the line between pass and fail, in a number or an observable fact.
 - **What is decided for each result**, per alternative: `continue`, `change`, or `discard`. A test whose result would not change the decision is not run.
@@ -52,7 +54,7 @@ Everything written **before** the test runs:
 
 ## Reading the results
 
-Each test comes out `passed`, `failed`, or `inconclusive` (too few people, the test did not run as designed, the signal was not captured); a test that did not run is `not run`. The threshold is the one written before the run; moving it after seeing the data is recorded in `product/corrections.md` with the reason, never done silently. The decision per alternative follows the rule written in the test; a decision that departs from the rule is recorded the same way.
+Each test comes out `passed`, `failed`, or `inconclusive` (too few people, the test did not run as designed, the signal was not captured); a test that did not run is `not run`. The threshold is the one written before the run; moving it after seeing the data is recorded in `docs/product/corrections.md` with the reason, never done silently. The decision per alternative follows the rule written in the test; a decision that departs from the rule is recorded the same way.
 
 `change` means the alternative continues in a different version — the changed version needs its own test, because the result applies to what was tested, not to what comes after. That is also why **what was tested is fixed downstream**: a spec that changes the mechanism, who does what, the behavior measured, or the segment of a tested alternative invalidates the result, and the belief is open again for the new version.
 
@@ -62,8 +64,9 @@ Only `real` results move beliefs: `— confirmed/contradicted/weakened by [tests
 
 ```markdown
 ---
+created: {YYYY-MM-DD HH:MM}
 opportunity: {slug}
-solutions: product/solutions/{file}
+solutions: docs/product/opportunities/{opportunity-slug}/solutions.md
 status: designed | ready | analyzed
 ---
 
@@ -74,13 +77,14 @@ status: designed | ready | analyzed
 
 ## T1. {alternative slug}: {short name of the test}
 - **Test status:** designed | ready | analyzed
-- **Belief under test:** {as registered in product/overview.md, quoted}
+- **Designed:** {YYYY-MM-DD}
+- **Belief under test:** {as registered in docs/product/overview.md, quoted}
 - **Risk:** [value] | [usability] | [feasibility] | [viability]
 - **Test type:** {concierge | wizard-of-oz | prototype-shown | usability-test | technical-test | fake-door | buyer-conversation | price-test | ...}
 - **What we do:** {steps}
 - **With whom:** {segment, how many, how they are recruited}
 - **Material needed:** {the minimum the material must have to produce the signal; what is deliberately left out} | none needed
-- **Material:** {link to product/tests/materials/{test-slug}/, added by /build-solution-test; `none needed` when the test needs no material}
+- **Material:** {link to docs/product/opportunities/{opportunity-slug}/materials/{test-slug}/, added by /build-solution-test; `none needed` when the test needs no material}
 - **Duration:** {time box}
 - **Signal and threshold:** {what is measured and the line}
 - **Decision rule:** continue if … · change if … · discard if …
@@ -96,7 +100,7 @@ status: designed | ready | analyzed
 {Added by /analyze-solution-tests: what continues, what changes, what is discarded, and why.}
 ```
 
-Save to `product/tests/{YYYY-MM-DD-HHMM}-{opportunity-slug}.md` — timestamp = creation date; the file is revised in place without renaming as tests become `ready` and results land. File `status:` moves `designed` → `ready` (every test that needs material has it) → `analyzed`. Each test carries its own `Test status` (`designed` → `ready` once its material exists → `analyzed` once its result is in the Results section); a file may be `analyzed` while a test that was `not run` stays `designed` or `ready`, so the next analysis finds it. Material lives in `product/tests/materials/{test-slug}/`, written only by `/build-solution-test`: a prototype, a prompt with its input set and answer key, a facilitation script, a fake-door page, and always a **capture sheet** — what to record per participant or per run so the signal and the threshold can be read afterwards.
+Save to `docs/product/opportunities/{opportunity-slug}/solution-tests.md` — one tests file per opportunity, next to its brief and its solutions file; `created:` is the creation date, and the file is revised in place as tests become `ready` and results land (a later round of tests is added to the same file with the next test ids). File `status:` moves `designed` → `ready` (every test that needs material has it) → `analyzed`. Each test carries its own `Test status` (`designed` → `ready` once its material exists → `analyzed` once its result is in the Results section); a file may be `analyzed` while a test that was `not run` stays `designed` or `ready`, so the next analysis finds it. Material lives in `docs/product/opportunities/{opportunity-slug}/materials/{test-slug}/`, written only by `/build-solution-test`: a prototype, a prompt with its input set and answer key, a facilitation script, a fake-door page, and always a **capture sheet** — what to record per participant or per run so the signal and the threshold can be read afterwards.
 
 ## Anti-patterns
 

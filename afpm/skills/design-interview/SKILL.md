@@ -11,11 +11,13 @@ Design an interview guide for research with real users, following the `interview
 
 Input: $ARGUMENTS
 
+**Product root.** `docs/product/` is the default location, not a fixed path. Before reading or writing, resolve the real root: a location declared in the repo's `CLAUDE.md` or `AGENTS.md` wins, then an existing `docs/product/`, then an existing `product/` at the repo root; with none, create `docs/product/` on first write. Read every `docs/product/…` path in this skill against that root. If the root is still in the flat v1 layout (`specs/`, `insights/`, `interviews/`… directly under it, or dated files directly inside `opportunities/`), say so in one line and suggest `/migrate-layout` before writing anything. After saving a file under `opportunities/` or `features/`, refresh `tree.md`. Details in the `product-layout` skill.
+
 ## Workflow
 
-1. **Resolve the learning goals.** If the arguments state them or name a file (an opportunity brief, insight, idea brief, or spec), start there. Otherwise scan `product/` for the strongest candidates — the **Research agenda** rows of `product/opportunities/` briefs marked for interviews, what the latest `product/research/` file left as "needs primary research", the "why"s a survey analysis raised, open assumptions in ideas/specs, insights marked `source: synthetic` awaiting verification, hypotheses — propose 2–4 goals and confirm with the user before proceeding.
+1. **Resolve the learning goals.** If the arguments state them or name a file (an opportunity brief, insight, idea brief, or spec), start there. Otherwise scan `docs/product/` for the strongest candidates — the **Research agenda** rows of `docs/product/opportunities/` briefs marked for interviews, what the latest `docs/product/evidence/research/` file left as "needs primary research", the "why"s a survey analysis raised, open assumptions in ideas/specs, insights marked `source: synthetic` awaiting verification, hypotheses — propose 2–4 goals and confirm with the user before proceeding.
 
-2. **Load context.** Read `product/overview.md`, the personas relevant to the goals, the opportunity brief when there is one (its segment is the participant profile), `product/research/`, and — if a survey on the same goals has been analyzed — its analysis in `product/insights/` for the opt-in pool. Ask who the real participants will be; map them to a persona/segment so the guide's participant profile is concrete.
+2. **Load context.** Read `docs/product/overview.md`, the personas relevant to the goals, the opportunity brief when there is one (its segment is the participant profile), `docs/product/evidence/research/`, and — if a survey on the same goals has been analyzed — its analysis in `docs/product/evidence/insights/` for the opt-in pool. Ask who the real participants will be; map them to a persona/segment so the guide's participant profile is concrete.
 
 3. **Resolve the mode.** Exploration (open discovery) or validation (testing a specific idea/prototype). If not obvious from the goals, ask — one question, two options.
 
@@ -28,7 +30,7 @@ Input: $ARGUMENTS
    - **Screening:** 2–3 screener questions derived from the participant profile, with explicit disqualifiers — data from the wrong people is worse than no data.
    - **Target:** how many interviews (typically 5–8 per segment; saturation — answers start repeating — beats hitting a quota).
 
-7. **Save** to `product/interview-guides/{YYYY-MM-DD-HHMM}-{slug}.md` (timestamp = creation date).
+7. **Save** to `docs/product/evidence/interview-guides/{YYYY-MM-DD-HHMM}-{slug}.md` (timestamp = creation date).
 
 8. **Close with next steps in one line each:** pretest the guide before it meets real participants (`/test-interview-guide` — runs the guide against a synthetic persona and diagnoses what breaks), and after the real interviews, bring the transcripts to `/extract-insights`.
 

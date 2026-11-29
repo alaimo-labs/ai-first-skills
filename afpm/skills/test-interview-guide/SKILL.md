@@ -13,13 +13,15 @@ Follow the pretesting section of the `interview-guides` skill for what counts as
 
 Input: $ARGUMENTS
 
+**Product root.** `docs/product/` is the default location, not a fixed path. Before reading or writing, resolve the real root: a location declared in the repo's `CLAUDE.md` or `AGENTS.md` wins, then an existing `docs/product/`, then an existing `product/` at the repo root; with none, create `docs/product/` on first write. Read every `docs/product/…` path in this skill against that root. If the root is still in the flat v1 layout (`specs/`, `insights/`, `interviews/`… directly under it, or dated files directly inside `opportunities/`), say so in one line and suggest `/migrate-layout` before writing anything. After saving a file under `opportunities/` or `features/`, refresh `tree.md`. Details in the `product-layout` skill.
+
 ## Workflow
 
-1. **Resolve the guide.** A file in the arguments wins; otherwise take the most recent in `product/interview-guides/`. If none exist, suggest `/design-interview` first and stop.
+1. **Resolve the guide.** A file in the arguments wins; otherwise take the most recent in `docs/product/evidence/interview-guides/`. If none exist, suggest `/design-interview` first and stop.
 
-2. **Resolve the persona.** A name in the arguments wins; otherwise match the guide's participant profile against `product/personas/` and say which one you picked and why. If nothing matches the profile, say so — a guide pretested against the wrong participant proves nothing — and ask the user to choose or to generate a fitting persona.
+2. **Resolve the persona.** A name in the arguments wins; otherwise match the guide's participant profile against `docs/product/personas/` and say which one you picked and why. If nothing matches the profile, say so — a guide pretested against the wrong participant proves nothing — and ask the user to choose or to generate a fitting persona.
 
-3. **Load context** from `product/overview.md` (or equivalent) and the persona file.
+3. **Load context** from `docs/product/overview.md` (or equivalent) and the persona file.
 
 4. **Announce the run** in two or three lines: which guide, which persona, and that this is a pretest of the guide's design — no interviewing on the user's part, no evidence produced. Note they can interrupt at any point to probe a question themselves.
 
@@ -35,11 +37,11 @@ Input: $ARGUMENTS
 
 8. **Close** with:
    - an offer to re-run the pretest on the revision (a second pass catches defects the first round's fixes introduced);
-   - an offer to save the dry-run transcript — **off by default**. Say why: a transcript in `product/interviews/` reads as evidence, and this one isn't. If the user wants it, save to `product/interviews/{YYYY-MM-DD-HHMM}-pretest-{guide-slug}.md` with `source: synthetic` and `mode: pretest` in the header, and note it should not be fed to `/extract-insights`.
+   - an offer to save the dry-run transcript — **off by default**. Say why: a transcript in `docs/product/evidence/interviews/` reads as evidence, and this one isn't. If the user wants it, save to `docs/product/evidence/interviews/{YYYY-MM-DD-HHMM}-pretest-{guide-slug}.md` with `source: synthetic` and `mode: pretest` in the header, and note it should not be fed to `/extract-insights`.
    - the honest limit, in two lines: this pretest catches structural defects — speculation, leading, redundancy, ordering, coverage. It cannot tell the user whether real people will understand the wording or open up, because a persona is more articulate and more cooperative than any real participant. A clean pretest means the guide is sound, not that it is validated.
 
 ## Rules
 
-- Never save findings to `product/insights/` — that directory holds user evidence, and this is instrument QA.
+- Never save findings to `docs/product/evidence/insights/` — that directory holds user evidence, and this is instrument QA.
 - Never revise a question silently. Every change is proposed with the evidence that motivated it, and the user decides.
 - All conversation, the dry-run, and the revised guide in the language of the conversation — and if the guide notes that the real interviews run in a different language, pretest in that language, since wording defects don't survive translation.

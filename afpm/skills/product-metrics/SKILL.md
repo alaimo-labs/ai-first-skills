@@ -9,6 +9,8 @@ An exposure plan says what to reveal to whom and when to advance or stop; it doe
 
 Two skills run it, one per moment, like `/design-survey` and `/analyze-survey`: `/design-metrics` defines what is measured before the level is revealed; `/analyze-metrics` computes the metrics from usage data and proposes a diagnosis. Defining and reading are separate so the definition — and the target — is fixed before anyone sees a number.
 
+**Product root.** `docs/product/` is the default location, not a fixed path. Before reading or writing, resolve the real root: a location declared in the repo's `CLAUDE.md` or `AGENTS.md` wins, then an existing `docs/product/`, then an existing `product/` at the repo root; with none, create `docs/product/` on first write. Read every `docs/product/…` path in this skill against that root. If the root is still in the flat v1 layout (`specs/`, `insights/`, `interviews/`… directly under it, or dated files directly inside `opportunities/`), say so in one line and suggest `/migrate-layout` before writing anything. After saving a file under `opportunities/` or `features/`, refresh `tree.md`. Details in the `product-layout` skill.
+
 ## Language
 
 Write the metrics file and the analysis in the language of the conversation. Metric tokens (`acquisition`, `activation`, `retention`, `satisfaction`), `status:` values (`designed`, `analyzed`), result tokens (`on target`, `below target`, `not computable`), and provenance labels are fixed English tokens, like `source:` values.
@@ -64,18 +66,19 @@ The diagnosis ends in **hypotheses**, not in an improvement: specific and verifi
 
 ## Feature metrics vs. business metrics
 
-AARS measures whether the user uses the feature as expected. The impact on the business — viability, what the sponsor needs to see — is measured apart and read alongside: when they diverge (usage up, business flat, or the reverse), there is something to investigate. Business metrics come from `product/overview.md` (the sponsor section, `[viability]` beliefs) as declared; they are never invented. None declared → `none declared`, and the feature is measured for the user only.
+AARS measures whether the user uses the feature as expected. The impact on the business — viability, what the sponsor needs to see — is measured apart and read alongside: when they diverge (usage up, business flat, or the reverse), there is something to investigate. Business metrics come from `docs/product/overview.md` (the sponsor section, `[viability]` beliefs) as declared; they are never invented. None declared → `none declared`, and the feature is measured for the user only.
 
 ## Provenance
 
-Usage data carries its provenance like any other evidence: `real` (logged from people of the segment using the product) or `synthetic` (generated, simulated, or from internal testers acting as users). Only `real` data annotates a belief in `product/overview.md` — `— confirmed/contradicted/weakened by [analysis file] (date)` — and one short level with a small audience proposes `weakened` rather than `contradicted`. A `synthetic` run is a rehearsal of the calculation, never evidence about the segment.
+Usage data carries its provenance like any other evidence: `real` (logged from people of the segment using the product) or `synthetic` (generated, simulated, or from internal testers acting as users). Only `real` data annotates a belief in `docs/product/overview.md` — `— confirmed/contradicted/weakened by [analysis file] (date)` — and one short level with a small audience proposes `weakened` rather than `contradicted`. A `synthetic` run is a rehearsal of the calculation, never evidence about the segment.
 
 ## File format
 
 ```markdown
 ---
-spec: product/specs/{file}
-exposure-plan: product/exposure-plans/{file} | none
+created: {YYYY-MM-DD HH:MM}
+spec: docs/product/features/{slug}/spec.md
+exposure-plan: docs/product/features/{slug}/exposure-plan.md | none
 level: {level the metrics are set for}
 status: designed | analyzed
 ---
@@ -125,9 +128,9 @@ status: designed | analyzed
 {One line per advance / stop criterion of the level: which AARS metric and target reads it.}
 ```
 
-Save to `product/metrics/{YYYY-MM-DD-HHMM}-{spec-slug}.md` — one file per feature, timestamp = creation date, revised in place without renaming. `status:` moves `designed` → `analyzed` once an analysis of the level lands. When the next level is revealed, the same file is revised for it (`level:`, audience, targets) and goes back to `designed`; each analysis in `product/insights/` copies the definitions and targets it was read against, so earlier readings stay checkable.
+Save to `docs/product/features/{slug}/metrics.md` — one file per feature, in the feature's folder next to its spec; `created:` is the creation date, and the file is revised in place. `status:` moves `designed` → `analyzed` once an analysis of the level lands. When the next level is revealed, the same file is revised for it (`level:`, audience, targets) and goes back to `designed`; each analysis in the feature's `reviews/` folder copies the definitions and targets it was read against, so earlier readings stay checkable.
 
-The analysis is saved to `product/insights/{YYYY-MM-DD-HHMM}-metrics-{spec-slug}.md`, with the metrics file, the data source, the period, and `source: real | synthetic` in its header: per metric the numerator, the denominator, the window, the value, the target, and the result; the funnel conversions; the retention curve; the lowest metric against its target and the pattern it matches; the ranked hypotheses. Usage data enters from `product/data/` (exports, not edited).
+The analysis is saved to `docs/product/features/{slug}/reviews/{YYYY-MM-DD-HHMM}-metrics.md`, with the metrics file, the data source, the period, and `source: real | synthetic` in its header: per metric the numerator, the denominator, the window, the value, the target, and the result; the funnel conversions; the retention curve; the lowest metric against its target and the pattern it matches; the ranked hypotheses. Usage data enters from `docs/product/evidence/data/` (exports, not edited).
 
 ## Anti-patterns
 
@@ -138,7 +141,7 @@ The analysis is saved to `product/insights/{YYYY-MM-DD-HHMM}-metrics-{spec-slug}
 - A retention window that does not follow the frequency of the problem
 - Satisfaction inferred from behavior
 - Reading one metric in isolation, without the funnel
-- Setting or moving the target after seeing the data — a moved target is recorded in `product/corrections.md` with the reason, never done silently
+- Setting or moving the target after seeing the data — a moved target is recorded in `docs/product/corrections.md` with the reason, never done silently
 - Approximating a signal with another event without saying so
 - Targets that contradict the advance / stop criteria of the exposure plan
 - Estimating a number by reading the data instead of computing it

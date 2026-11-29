@@ -7,6 +7,8 @@ description: How to frame a product opportunity — a problem for a segment, bac
 
 An **opportunity** is a problem, need, or desire of a specific segment, stated from their side, with signals that it exists — and **no solution chosen yet**. It is the middle level of Teresa Torres's Opportunity Solution Tree: an *outcome* the business wants, *opportunities* that would move it if addressed, *solutions* that address one opportunity each, and *experiments* that test a solution. Teams that skip the middle level jump from "we want retention" to "let's build a dashboard" and never learn why nobody used it.
 
+**Product root.** `docs/product/` is the default location, not a fixed path. Before reading or writing, resolve the real root: a location declared in the repo's `CLAUDE.md` or `AGENTS.md` wins, then an existing `docs/product/`, then an existing `product/` at the repo root; with none, create `docs/product/` on first write. Read every `docs/product/…` path in this skill against that root. If the root is still in the flat v1 layout (`specs/`, `insights/`, `interviews/`… directly under it, or dated files directly inside `opportunities/`), say so in one line and suggest `/migrate-layout` before writing anything. After saving a file under `opportunities/` or `features/`, refresh `tree.md`. Details in the `product-layout` skill.
+
 ## Language
 
 Write the brief in the language of the conversation. The belief tags, the provenance labels, and the `opportunity:` field values are fixed English tokens, like `source:` values.
@@ -14,18 +16,26 @@ Write the brief in the language of the conversation. The belief tags, the proven
 ## The tree as files
 
 ```
-product/overview.md          outcome + [product] beliefs
-product/opportunities/       one problem for one segment, with signals  → [opportunity: {slug}] beliefs
-product/solutions/           alternatives compared for one opportunity, and the ones chosen for testing (see `solution-exploration`)
-product/tests/               solution tests: design, results, decision per alternative (see `solution-testing`)
-product/ideas/               clarified idea briefs — the path without exploration, each with a parent opportunity (optional, declared) → [feature: {slug}] beliefs
-product/specs/ → product/exposure-plans/
-product/metrics/             the AARS metrics of each feature: audience, signal, threshold, target, events (see `product-metrics`)
-product/data/                usage exports and feedback corpora that enter the analyses (input, never edited)
-product/insights/            … + metrics analyses (metrics-) and feedback analyses (feedback-)
+docs/product/
+├── overview.md                  outcome + [product] beliefs — the single belief registry
+├── tree.md                      the tree as a generated view (see `product-layout`)
+├── opportunities/{slug}/
+│   ├── brief.md                 one problem for one segment, with signals  → [opportunity: {slug}] beliefs
+│   ├── solutions.md             alternatives compared for this opportunity, and the ones chosen for testing → proposes [feature: {slug}] beliefs (see `solution-exploration`)
+│   ├── solution-tests.md        solution tests: design, results, decision per alternative (see `solution-testing`)
+│   └── materials/{test-slug}/   the material of one test
+├── features/{slug}/
+│   ├── request.md               a request as it arrived, with the bet behind it (`/take-request`)
+│   ├── idea.md                  clarified idea brief — the path without exploration, with a parent opportunity (optional, declared) → [feature: {slug}] beliefs
+│   ├── spec.md → exposure-plan.md
+│   ├── metrics.md               the AARS metrics of the feature: audience, signal, threshold, target, events (see `product-metrics`)
+│   └── reviews/                 dated critiques, metrics analyses, and feedback analyses of this feature
+└── evidence/                    collected and learned across features: interviews, surveys, research, journeys, insights, and data/ (usage exports and feedback corpora — input, never edited)
 ```
 
-`product/overview.md` stays the single belief registry: opportunity beliefs are appended there with the `[opportunity: {slug}]` scope tag, and an idea brief that hangs from an opportunity inherits those beliefs by reference instead of re-registering them.
+A feature links to its opportunity by reference — the `opportunity:` field of its request or idea brief, the solutions file its spec inherits from — never by folder: the opportunity level is optional, and one opportunity may spawn several features.
+
+`docs/product/overview.md` stays the single belief registry: opportunity beliefs are appended there with the `[opportunity: {slug}]` scope tag, and an idea brief that hangs from an opportunity inherits those beliefs by reference instead of re-registering them.
 
 **The opportunity level is optional; skipping it is a decision, never an omission.** A team may take a decided feature straight to `/clarify-idea`. When it does, the idea brief says so — `opportunity: none (declared)` — and the belief the opportunity would have carried ("the problem X exists for Y") is registered explicitly as a `[feature: {slug}] [value]` belief, so the skipped level leaves a visible trace.
 
@@ -51,7 +61,7 @@ A **signal** makes the problem more likely: support tickets, a line in a strateg
 
 - `real` — observed behavior or words from real users, with the file.
 - `survey` — from a survey analysis, with n.
-- `secondary` — market evidence from `product/research/`.
+- `secondary` — market evidence from `docs/product/evidence/research/`.
 - `synthetic` — from synthetic personas or interviews; a hypothesis, not evidence.
 - `unverified` — stated by someone (a stakeholder, a deck, a number without a source). Numbers quoted in a brief are `unverified` until the source is named.
 
@@ -81,9 +91,10 @@ An agenda without a decision attached is a reading list: say what decision each 
 
 ```markdown
 ---
+created: {YYYY-MM-DD HH:MM}
 status: framed | minimal | discarded
 segment: {who, specifically}
-personas: {slugs from product/personas/, or "none yet"}
+personas: {slugs from docs/product/personas/, or "none yet"}
 ---
 
 # Opportunity: {title}
@@ -106,7 +117,7 @@ personas: {slugs from product/personas/, or "none yet"}
 {Budget, dates, compliance — facts that bound any future solution, not decisions about it.}
 
 ## Beliefs
-{References to product/overview.md — the single belief registry. No independent list.}
+{References to docs/product/overview.md — the single belief registry. No independent list.}
 - [opportunity: {slug}] [value] {belief as registered}
 - [opportunity: {slug}] [viability] {belief as registered}
 
@@ -118,7 +129,7 @@ personas: {slugs from product/personas/, or "none yet"}
 - {solutions that surfaced while framing — parked, not endorsed}
 ```
 
-Save to `product/opportunities/{YYYY-MM-DD-HHMM}-{slug}.md`; the slug after the timestamp is the one the `[opportunity: {slug}]` tag uses. Three statuses: `framed` (went through `/frame-opportunity`), `minimal` (created by `/clarify-idea` after the user declared no parent — statement, segment, and the `[feature: {slug}] [value]` belief it references; no signals table, no research agenda; framing it for real still takes `/frame-opportunity`), and `discarded` (saved with the reason — that is product memory too).
+Save to `docs/product/opportunities/{slug}/brief.md`; the folder name is the slug the `[opportunity: {slug}]` tag uses, and the solutions file, the tests file, and the test materials of this opportunity live in the same folder. `created:` is the creation date; the file is revised in place. Three statuses: `framed` (went through `/frame-opportunity`), `minimal` (created by `/clarify-idea` after the user declared no parent — statement, segment, and the `[feature: {slug}] [value]` belief it references; no signals table, no research agenda; framing it for real still takes `/frame-opportunity`), and `discarded` (saved with the reason — that is product memory too).
 
 ## Anti-patterns
 

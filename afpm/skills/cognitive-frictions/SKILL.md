@@ -9,6 +9,8 @@ The Cognitive Friction Map (Mapa de Fricción Cognitiva, MFC) was created at Ala
 
 A **cognitive friction** is any task that depends on human mental effort, judgment, or knowledge and could be automated, standardized, or amplified with AI. Frictions are the invisible bottlenecks that limit the quality, speed, and scalability of a process.
 
+**Product root.** `docs/product/` is the default location, not a fixed path. Before reading or writing, resolve the real root: a location declared in the repo's `CLAUDE.md` or `AGENTS.md` wins, then an existing `docs/product/`, then an existing `product/` at the repo root; with none, create `docs/product/` on first write. Read every `docs/product/…` path in this skill against that root. If the root is still in the flat v1 layout (`specs/`, `insights/`, `interviews/`… directly under it, or dated files directly inside `opportunities/`), say so in one line and suggest `/migrate-layout` before writing anything. After saving a file under `opportunities/` or `features/`, refresh `tree.md`. Details in the `product-layout` skill.
+
 ## Language
 
 Produce the friction map in the language of the conversation. The framework's category names may keep their English form with a translation on first use.
@@ -64,4 +66,4 @@ For each step with friction:
 
 Close with a ranked list of the top frictions (severity first) — these are the AI-opportunity candidates.
 
-Save to `product/journeys/{YYYY-MM-DD-HHMM}-{journey-slug}.md`, with the journey itself (actor, goal, steps) at the top and the friction map below, and a header noting the persona involved (if any) and where the journey came from (elicited, spec, existing file).
+Save to `docs/product/evidence/journeys/{YYYY-MM-DD-HHMM}-{journey-slug}.md`, with the journey itself (actor, goal, steps) at the top and the friction map below, and a header noting the persona involved (if any) and where the journey came from (elicited, spec, existing file).

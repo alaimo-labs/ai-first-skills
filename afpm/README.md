@@ -4,7 +4,7 @@ Agent skills for discovery and validation with synthetic users. Companion plugin
 
 ## Overview
 
-This plugin gives your coding agent a product-discovery toolkit: frame opportunities before choosing solutions, compare solution alternatives against the evidence, test the chosen ones before building anything, create synthetic personas, interview them, extract insights, run critique panels over your specs, rehearse how a stakeholder of your company will read an update before the meeting, slice features into exposure plans, and measure them once revealed — AARS metrics from usage data, themes from post-launch feedback. It also bridges to real research: design interview guides and surveys, analyze the results, and derive evidence-based personas from the patterns. All artifacts are plain markdown files in your repo under `product/` — no external services.
+This plugin gives your coding agent a product-discovery toolkit: frame opportunities before choosing solutions, compare solution alternatives against the evidence, test the chosen ones before building anything, create synthetic personas, interview them, extract insights, run critique panels over your specs, rehearse how a stakeholder of your company will read an update before the meeting, slice features into exposure plans, and measure them once revealed — AARS metrics from usage data, themes from post-launch feedback. It also bridges to real research: design interview guides and surveys, analyze the results, and derive evidence-based personas from the patterns. All artifacts are plain markdown files in your repo under `docs/product/` (or the location your repo declares) — no external services.
 
 Content is written in English; all deliverables come out in the language you work in.
 
@@ -24,7 +24,8 @@ User-invoked skills — you trigger them as slash commands; they never auto-load
 
 | Workflow             | What it does                                                  |
 | -------------------- | ------------------------------------------------------------- |
-| `/start-product`     | Bootstrap `product/overview.md`: mode, context, sponsor (internal), ranked and tagged unverified beliefs |
+| `/start-product`     | Bootstrap `docs/product/overview.md`: mode, context, sponsor (internal), ranked and tagged unverified beliefs; states where the product root goes (default `docs/product/`, or the location you name) and offers to declare it in the repo's agent instructions |
+| `/take-request`      | For the request that arrives decided and with a date ("build this — when will it be ready?"): records it as it came, asks the three questions that expose the bet behind it, fits the first version to the date, drafts the one-page reply for whoever asked; run again after the date, it compares the bet with the result |
 | `/frame-opportunity` | Frame a problem for a segment — signals, beliefs, research agenda — before any solution |
 | `/research-market`   | Secondary research/benchmarking, every claim provenance-tagged |
 | `/generate-personas` | Generate a diverse set of synthetic personas — typed `primary`/`secondary`/`tertiary`/`negative`, mix on request or proposed |
@@ -49,6 +50,7 @@ User-invoked skills — you trigger them as slash commands; they never auto-load
 | `/analyze-feedback`  | Tag post-launch feedback (tickets, reviews, in-app comments, CS notes), group counted themes with severity and verbatims, and check each metrics hypothesis: `supported` / `contradicted` / `no signal`; works on its own too |
 | `/stakeholder-review` | Rehearse the meeting: a stakeholder of the company (CEO, legal, marketing, engineering, the sponsor) reads an update, brief, or results report in character — questions, what they miss to decide, worries, and `approve` / `ask-for-more` / `stop`; asks role, stake, and how much they know first; never rewrites the document |
 | `/review-evidence`   | Weekly sweep: new evidence vs. beliefs, drift report, corrections log |
+| `/migrate-layout`    | Move a repo from the flat v1 layout (`product/specs/`, `product/insights/`…) to the v2 layout: shows the plan first, moves with history, rewrites every reference, verifies nothing points to an old path |
 
 ## Knowledge skills
 
@@ -56,6 +58,7 @@ Model-invoked — the agent loads them automatically when the topic matches.
 
 | Skill                  | Knowledge it carries                                              |
 | ---------------------- | ----------------------------------------------------------------- |
+| `product-layout`      | Where artifacts live and how they are organized: resolving the product root, the layout by evidence / opportunities / features, file naming and the `created:` line, the generated `tree.md`, recognizing the v1 layout |
 | `opportunity-framing`  | Opportunity vs. solution vs. outcome, signals vs. proof, research agenda, the OST as files |
 | `solution-exploration` | Real alternative vs. variation, the workaround as baseline, the desirable / feasible / viable filter and who owns each judgment, problem evidence vs. solution evidence, the value proposition, the solutions file |
 | `solution-testing`     | Testing an alternative before building it: one belief per test, the cheapest test first, the test menu by risk (concierge, Wizard of Oz, prototype shown, usability test, technical test, fake door, buyer conversation), thresholds and decision rules written before the run, provenance of results, the tests file |
@@ -75,41 +78,53 @@ Model-invoked — the agent loads them automatically when the topic matches.
 
 ## File conventions
 
-Artifacts live in your repo:
+Artifacts live in your repo under the **product root** — `docs/product/` by default; `/start-product` lets you name another location and declares it in the repo's `CLAUDE.md` or `AGENTS.md` so every skill, and any coding agent, finds it:
 
 ```
-product/
-├── overview.md          # product context, sponsor (internal), tagged + ranked belief registry
-├── corrections.md       # log of human corrections to AI proposals (kept by /review-evidence)
-├── personas/            # one file per persona (synthetic or derived), each with a `type:` — primary / secondary / tertiary / negative
-├── interviews/          # transcripts, synthetic and real
-├── interview-guides/    # guides for real-user interviews
-├── surveys/             # survey questionnaires, each with its distribution plan
-├── insights/            # extracted insights, survey analyses, critique panels, stakeholder reviews (stakeholder-review-), metrics analyses (metrics-) & feedback analyses (feedback-)
-├── research/            # secondary research & benchmarks
-├── journeys/            # user journeys + cognitive friction maps
-├── opportunities/       # opportunity briefs: problem + segment + signals + research agenda, no solution yet
-├── solutions/           # alternatives compared for one opportunity, the ones chosen for testing (with their value proposition), and after the tests the outcome per alternative
-├── tests/               # solution tests: design (belief, type, with whom, signal, threshold, decision rule), results and decision per alternative
-│   └── materials/       # per test: prototype, prompt + input set + answer key, script, capture sheet (written only by /build-solution-test)
-├── ideas/               # clarified idea briefs — the path without exploration (each names its parent opportunity, or `none (declared)`, the exploration and the tests it came from)
-├── specs/               # feature specs
-├── exposure-plans/      # exposure plans
-├── metrics/             # AARS metrics of each feature: audience, signal, threshold, target, events
-├── stakeholders/        # one file per stakeholder of the company that builds the product: role, what they have at stake, how much they know
-└── data/                # usage exports and feedback corpora that get analyzed (input, never edited)
+docs/product/
+├── overview.md              # product context, sponsor (internal), tagged + ranked belief registry
+├── corrections.md           # log of human corrections to AI proposals (kept by /review-evidence)
+├── tree.md                  # the Opportunity Solution Tree as a generated view — never edited by hand
+├── personas/                # one file per persona (synthetic or derived), each with a `type:` — primary / secondary / tertiary / negative
+├── stakeholders/            # one file per stakeholder of the company that builds the product: role, what they have at stake, how much they know
+│   └── reviews/             # stakeholder reviews of an update, brief, or report
+├── evidence/                # collected and learned across features
+│   ├── interviews/          # transcripts, synthetic and real
+│   ├── interview-guides/    # guides for real-user interviews
+│   ├── surveys/             # survey questionnaires, each with its distribution plan
+│   ├── research/            # secondary research & benchmarks
+│   ├── journeys/            # user journeys + cognitive friction maps
+│   ├── insights/            # extracted insights, survey analyses, readings with no single feature behind them
+│   └── data/                # usage exports and feedback corpora that get analyzed (input, never edited)
+├── opportunities/{slug}/    # one folder per problem worth solving
+│   ├── brief.md             # problem + segment + signals + research agenda, no solution yet
+│   ├── solutions.md         # alternatives compared for it, the ones chosen for testing (with their value proposition), and after the tests the outcome per alternative
+│   ├── solution-tests.md    # solution tests: design (belief, type, with whom, signal, threshold, decision rule), results and decision per alternative
+│   └── materials/           # per test: prototype, prompt + input set + answer key, script, capture sheet (written only by /build-solution-test)
+└── features/{slug}/         # one folder per thing being built — everything about it in one place
+    ├── request.md           # a request as it arrived, the bet behind it, the reply, and what happened (/take-request)
+    ├── idea.md              # clarified idea brief — the path without exploration (names its parent opportunity, or `none (declared)`, the exploration and the tests it came from)
+    ├── spec.md              # feature spec
+    ├── exposure-plan.md     # exposure plan
+    ├── metrics.md           # AARS metrics of the feature: audience, signal, threshold, target, events
+    └── reviews/             # dated critique panels, metrics analyses & feedback analyses of this feature
 ```
 
-**Personas vs. stakeholders.** Personas (`product/personas/`) are the product's users and buyers — they review specs with `/critique-spec`. Stakeholders (`product/stakeholders/`) are people in the company that builds the product — CEO, legal, marketing, engineering, the sponsor — with budget, risk, or reputation at stake; they review internal documents with `/stakeholder-review`. Neither stands in for the other, and a synthetic stakeholder's reaction never moves a belief.
+Files under `opportunities/` and `features/` have fixed names and carry a `created:` line; files under `evidence/` and `reviews/` carry a `{YYYY-MM-DD-HHMM}-` prefix. A feature is linked to its opportunity by a field (`opportunity:`), not by folder nesting — the opportunity level is optional, and a feature hung from the wrong problem is corrected by changing one field. `tree.md` shows the result as a tree and closes with what the pattern of the work says: how many features hang from a problem nobody evidenced, how many bets were never checked.
+
+**Coming from v1?** Up to v1.1.0 every kind of artifact had its own folder directly under `product/`. The skills read that layout but do not write into it: run `/migrate-layout` once — it shows the full plan, moves the files with their git history, rewrites every reference, and verifies that nothing points to an old path. Add `keep` to change the layout and leave the folder where it is.
+
+**Personas vs. stakeholders.** Personas (`docs/product/personas/`) are the product's users and buyers — they review specs with `/critique-spec`. Stakeholders (`docs/product/stakeholders/`) are people in the company that builds the product — CEO, legal, marketing, engineering, the sponsor — with budget, risk, or reputation at stake; they review internal documents with `/stakeholder-review`. Neither stands in for the other, and a synthetic stakeholder's reaction never moves a belief.
 
 `overview.md` is the **single belief registry**: every unverified belief lives there — never in per-opportunity, per-idea, or per-spec lists — tagged by scope (`[product]`, `[opportunity: {slug}]`, or `[feature: {slug}]`) and risk (`[value]` / `[usability]` / `[feasibility]` / `[viability]`), ranked by impact × uncertainty. Internal products also record their **sponsor**: who funds the product and what they need to see to keep funding it.
 
-The three scopes mirror an **Opportunity Solution Tree**: `overview.md` (outcome + product beliefs) → `opportunities/` (a problem for a segment, framed by `/frame-opportunity`) → `solutions/` (3–5 genuinely different alternatives for that problem, compared against the evidence by `/explore-solutions`; you choose which to test, it recommends) → `tests/` (the cheapest test that could refute each alternative's riskiest belief, designed by `/design-solution-tests`, its material built by `/build-solution-test`, its results read by `/analyze-solution-tests`) → `specs/` → `exposure-plans/`. Two sequences:
+The three scopes mirror an **Opportunity Solution Tree**: `overview.md` (outcome + product beliefs) → `opportunities/{slug}/brief.md` (a problem for a segment, framed by `/frame-opportunity`) → `solutions.md` in the same folder (3–5 genuinely different alternatives for that problem, compared against the evidence by `/explore-solutions`; you choose which to test, it recommends) → `solution-tests.md` (the cheapest test that could refute each alternative's riskiest belief, designed by `/design-solution-tests`, its material built by `/build-solution-test`, its results read by `/analyze-solution-tests`) → `features/{slug}/spec.md` → `exposure-plan.md`. Three sequences:
 
 - **With exploration:** `/explore-solutions` → `/design-solution-tests` → `/build-solution-test` (once per test that needs material) → run the tests → `/analyze-solution-tests` → `/write-spec` → `/critique-spec` → `/slice-feature`. The spec inherits the opportunity, the persona, the value proposition, and the tested version from the solutions and tests files; a spec decision that changes what a test covered is flagged, and the belief is unverified again.
 - **Without exploration** (the idea arrives decided): `/clarify-idea` → `/write-spec`, as before.
+- **From a request** ("build this — when will it be ready?"): `/take-request` → `/clarify-idea` or `/write-spec`, and back to `/take-request` after the date to compare the bet with what happened.
 
-Both end in the same loop after the reveal:
+All three end in the same loop after the reveal:
 
 ```
 /slice-feature → /design-metrics → reveal a level, collect data → /analyze-metrics → /analyze-feedback

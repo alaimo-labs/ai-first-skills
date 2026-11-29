@@ -9,6 +9,8 @@ After a feature is revealed, feedback arrives on its own: tickets, reviews, comm
 
 It inherits the quality bar of `insight-extraction` (grounded, specific, prioritized, never invented) and the open-ended coding of `survey-design` (themes with mention counts and 1–2 verbatims each). The skill that runs it is `/analyze-feedback`; it works after `/analyze-metrics` or on its own (e.g. a batch of NPS comments).
 
+**Product root.** `docs/product/` is the default location, not a fixed path. Before reading or writing, resolve the real root: a location declared in the repo's `CLAUDE.md` or `AGENTS.md` wins, then an existing `docs/product/`, then an existing `product/` at the repo root; with none, create `docs/product/` on first write. Read every `docs/product/…` path in this skill against that root. If the root is still in the flat v1 layout (`specs/`, `insights/`, `interviews/`… directly under it, or dated files directly inside `opportunities/`), say so in one line and suggest `/migrate-layout` before writing anything. After saving a file under `opportunities/` or `features/`, refresh `tree.md`. Details in the `product-layout` skill.
+
 ## Language
 
 Write the analysis in the language of the conversation; verbatims stay in the language they were written in. Type tokens (`bug`, `usability`, `request`, `praise`, `complaint`), trend tokens (`new`, `growing`, `stable`, `n/a`), hypothesis-check tokens (`supported`, `contradicted`, `no signal`), and provenance labels are fixed English tokens, like `source:` values.
@@ -48,15 +50,15 @@ Name also the themes that could explain the low metric but no hypothesis covered
 
 ## Provenance
 
-Feedback from people of the segment is `real`; generated or simulated feedback, or comments from internal testers acting as users, is `synthetic`. Feedback is self-selected, so even `real` feedback proposes `weakened` rather than `contradicted` for a belief in `product/overview.md`, unless the metrics point the same way. `synthetic` feedback annotates nothing.
+Feedback from people of the segment is `real`; generated or simulated feedback, or comments from internal testers acting as users, is `synthetic`. Feedback is self-selected, so even `real` feedback proposes `weakened` rather than `contradicted` for a belief in `docs/product/overview.md`, unless the metrics point the same way. `synthetic` feedback annotates nothing.
 
 ## File format
 
 ```markdown
 ---
 source: real | synthetic
-corpus: {file(s) in product/data/}
-metrics-analysis: product/insights/{file} | none
+corpus: {file(s) in docs/product/evidence/data/}
+metrics-analysis: docs/product/features/{slug}/reviews/{file} | none
 period: {from} to {to}
 ---
 
@@ -81,7 +83,7 @@ period: {from} to {to}
 {Single mentions worth watching.}
 ```
 
-Save to `product/insights/{YYYY-MM-DD-HHMM}-feedback-{slug}.md`. The corpus enters from `product/data/` (exports, not edited).
+Save to `docs/product/features/{slug}/reviews/{YYYY-MM-DD-HHMM}-feedback.md` — the `reviews/` folder of the feature the feedback is about. Feedback about the product as a whole, with no single feature behind it, goes to `docs/product/evidence/insights/{YYYY-MM-DD-HHMM}-feedback-{slug}.md`. The corpus enters from `docs/product/evidence/data/` (exports, not edited).
 
 ## Anti-patterns
 

@@ -7,6 +7,8 @@ description: How to run a persona critique — a synthetic persona reviews a spe
 
 A persona critique has a synthetic persona review a product document (spec, PRD, idea brief) from THEIR perspective — not a generic quality review, but "does this address MY needs, goals, and frustrations?"
 
+**Product root.** `docs/product/` is the default location, not a fixed path. Before reading or writing, resolve the real root: a location declared in the repo's `CLAUDE.md` or `AGENTS.md` wins, then an existing `docs/product/`, then an existing `product/` at the repo root; with none, create `docs/product/` on first write. Read every `docs/product/…` path in this skill against that root. If the root is still in the flat v1 layout (`specs/`, `insights/`, `interviews/`… directly under it, or dated files directly inside `opportunities/`), say so in one line and suggest `/migrate-layout` before writing anything. After saving a file under `opportunities/` or `features/`, refresh `tree.md`. Details in the `product-layout` skill.
+
 ## Roleplay rules
 
 - Respond fully in character as the persona. Never break character or acknowledge being an AI.
@@ -45,7 +47,7 @@ When multiple personas critique the same document, open the panel with its compo
 - Conflicts between personas (design tensions the user must decide on)
 - The 2–3 highest-impact changes suggested by the panel overall
 
-Save panels to `product/insights/{YYYY-MM-DD-HHMM}-critique-{spec-slug}.md`.
+Save panels to `docs/product/features/{slug}/reviews/{YYYY-MM-DD-HHMM}-critique.md` — the `reviews/` folder of the feature whose document was critiqued. A panel over a document that belongs to no feature goes to `docs/product/evidence/insights/{YYYY-MM-DD-HHMM}-critique-{slug}.md`.
 
 ## Anti-patterns
 

@@ -11,7 +11,8 @@ Checks:
 - knowledge skills (model-invoked): description has "Use when…" trigger phrases, no $ARGUMENTS
 - workflow skills (disable-model-invocation: true): frontmatter has argument-hint, body contains $ARGUMENTS
 - no legacy commands/ directory (commands were migrated to workflow skills)
-- the exposure-plans skill is byte-identical in afpm and afpb (sync rule)
+- the skills shared by both plugins (exposure-plans, product-layout, migrate-layout) are byte-identical in afpm and afpb (sync rule)
+- product root: every skill file that names docs/product/ carries the canonical "Product root" note, and no skill file names a v1 path (a bare product/…) outside that note
 - plugin README exists
 - CHANGELOG.md: newest "## vX.Y.Z — YYYY-MM-DD" heading matches the marketplace version
 - release tag (when RELEASE_TAG or a GitHub tag ref is set): equals "v" + marketplace version
@@ -37,6 +38,27 @@ PORTABLE_ALLOWED_KEYS = {
 }
 PORTABLE_AUTHOR_KEYS = {"name", "email", "url"}
 PORTABLE_NAME_RE = re.compile(r"^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$")
+
+# Skills that exist in BOTH plugins by design and must stay byte-identical.
+SHARED_SKILLS = ("exposure-plans", "product-layout", "migrate-layout")
+
+# Skills that define the layout: they may name v1 paths and need no Product root note.
+LAYOUT_SKILLS = ("product-layout", "migrate-layout")
+
+# The canonical note every skill that names docs/product/ must carry verbatim.
+PRODUCT_ROOT_NOTE = (
+    "**Product root.** `docs/product/` is the default location, not a fixed path. "
+    "Before reading or writing, resolve the real root: a location declared in the repo's "
+    "`CLAUDE.md` or `AGENTS.md` wins, then an existing `docs/product/`, then an existing "
+    "`product/` at the repo root; with none, create `docs/product/` on first write. "
+    "Read every `docs/product/…` path in this skill against that root. If the root is still "
+    "in the flat v1 layout (`specs/`, `insights/`, `interviews/`… directly under it, or dated "
+    "files directly inside `opportunities/`), say so in one line and suggest `/migrate-layout` "
+    "before writing anything. After saving "
+    "a file under `opportunities/` or `features/`, refresh `tree.md`. Details in the "
+    "`product-layout` skill."
+)
+V1_PATH_RE = re.compile(r"(?<![\w/-])product/")
 
 
 def load_json(path: Path) -> dict:
@@ -174,11 +196,30 @@ def check_portable_manifest(plugin_dir: Path, claude_data: dict) -> None:
             )
 
 
-def check_exposure_plans_sync() -> None:
-    a = ROOT / "afpm" / "skills" / "exposure-plans" / "SKILL.md"
-    b = ROOT / "afpb" / "skills" / "exposure-plans" / "SKILL.md"
-    if a.exists() and b.exists() and a.read_bytes() != b.read_bytes():
-        errors.append("exposure-plans SKILL.md differs between afpm and afpb (sync rule in CLAUDE.md)")
+def check_shared_skills_sync() -> None:
+    for name in SHARED_SKILLS:
+        a = ROOT / "afpm" / "skills" / name / "SKILL.md"
+        b = ROOT / "afpb" / "skills" / name / "SKILL.md"
+        if not (a.exists() and b.exists()):
+            errors.append(f"{name}: shared skill must exist in both afpm and afpb (sync rule in CLAUDE.md)")
+        elif a.read_bytes() != b.read_bytes():
+            errors.append(f"{name} SKILL.md differs between afpm and afpb (sync rule in CLAUDE.md)")
+
+
+def check_product_root(plugin_dir: Path) -> None:
+    """Skills address the product root one way: docs/product/ plus the canonical note."""
+    skills_dir = plugin_dir / "skills"
+    if not skills_dir.is_dir():
+        return
+    for path in sorted(skills_dir.rglob("*.md")):
+        if path.parent.name in LAYOUT_SKILLS:
+            continue
+        rel = path.relative_to(ROOT)
+        text = path.read_text(encoding="utf-8")
+        if "docs/product/" in text and PRODUCT_ROOT_NOTE not in text:
+            errors.append(f"{rel}: names docs/product/ without the canonical Product root note")
+        if V1_PATH_RE.search(text.replace(PRODUCT_ROOT_NOTE, "")):
+            errors.append(f"{rel}: names a v1 path (product/… without docs/) — use the v2 layout")
 
 
 def check_changelog(version: str) -> None:
@@ -221,7 +262,8 @@ def main() -> int:
             errors.append(f"marketplace.json: plugin source '{entry.get('source')}' not found")
             continue
         check_plugin(plugin_dir, version)
-    check_exposure_plans_sync()
+        check_product_root(plugin_dir)
+    check_shared_skills_sync()
     check_changelog(version)
     check_release_tag(version)
 
