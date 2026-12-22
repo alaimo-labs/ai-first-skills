@@ -12,6 +12,7 @@ Checks:
 - workflow skills (disable-model-invocation: true): frontmatter has argument-hint, body contains $ARGUMENTS
 - no legacy commands/ directory (commands were migrated to workflow skills)
 - the skills shared by both plugins (exposure-plans, product-layout, migrate-layout) are byte-identical in afpm and afpb (sync rule)
+- plain writing: every SKILL.md carries the canonical "Plain writing" note, and no skill file uses the listed figurative wording (lives in, hangs from, kill…)
 - product root: every skill file that names docs/product/ carries the canonical "Product root" note, and no skill file names a v1 path (a bare product/…) outside that note
 - plugin README exists
 - CHANGELOG.md: newest "## vX.Y.Z — YYYY-MM-DD" heading matches the marketplace version
@@ -49,7 +50,7 @@ LAYOUT_SKILLS = ("product-layout", "migrate-layout")
 PRODUCT_ROOT_NOTE = (
     "**Product root.** `docs/product/` is the default location, not a fixed path. "
     "Before reading or writing, resolve the real root: a location declared in the repo's "
-    "`CLAUDE.md` or `AGENTS.md` wins, then an existing `docs/product/`, then an existing "
+    "`CLAUDE.md` or `AGENTS.md` takes precedence, then an existing `docs/product/`, then an existing "
     "`product/` at the repo root; with none, create `docs/product/` on first write. "
     "Read every `docs/product/…` path in this skill against that root. If the root is still "
     "in the flat v1 layout (`specs/`, `insights/`, `interviews/`… directly under it, or dated "
@@ -59,6 +60,31 @@ PRODUCT_ROOT_NOTE = (
     "`product-layout` skill."
 )
 V1_PATH_RE = re.compile(r"(?<![\w/-])product/")
+
+# The canonical note every skill carries verbatim: deliverables in plain, literal words.
+PLAIN_WRITING_NOTE = (
+    "**Plain writing.** Write every deliverable in plain, literal words. Use the literal verb for "
+    "what a file, an assumption, a person, or a number does: a file is saved, kept, read, or cited; an assumption is "
+    "confirmed or contradicted; a feature belongs to an opportunity. Use no metaphors, no personification, "
+    "and no sayings. When a phrase of this skill has no literal equivalent in the output language, say what "
+    "it means instead of translating it word by word. State each claim directly: do not build a sentence on "
+    "a contrast (\"it is not X, it is Y\") and do not close a section with a memorable phrase. Use one name "
+    "for each thing in the whole file. Put one idea in each sentence, and split a sentence instead of "
+    "joining ideas with a dash or a semicolon. Keep every word that says how sure the evidence is (`may`, "
+    "`assumption`, a provenance label): plain wording never turns an assumption into a fact and never adds a "
+    "fact the evidence does not give. "
+    "When the output is in Spanish, write neutral Spanish and address the reader as \"tú\" (\"confirma\", \"divide\"): never \"usted\" (\"confirme\") and never voseo (\"confirmá\", \"dividí\"), also when the user writes with voseo. "
+    "In Spanish, an \"assumption\" is a \"supuesto\", never a \"creencia\" or an \"asunción\"; the `assumption` label stays in English like every fixed token. "
+    "Quotes and verbatims stay as they were said, and a persona or a "
+    "stakeholder speaking in character speaks as that person would."
+)
+# Figurative wording that must not come back into skill text: the model copies the register
+# of a skill into the deliverable, and these read as metaphors once translated.
+FIGURATIVE_RE = re.compile(
+    r"\b(lives? in|lives? (?:there|here|inside|outside|apart)|living (?:file|artifact)|hangs? from|hung from"
+    r"|kills?|killed|spawns?|product memory|in disguise|evidence-grounded)\b",
+    re.IGNORECASE,
+)
 
 
 def load_json(path: Path) -> dict:
@@ -222,6 +248,22 @@ def check_product_root(plugin_dir: Path) -> None:
             errors.append(f"{rel}: names a v1 path (product/… without docs/) — use the v2 layout")
 
 
+def check_plain_writing(plugin_dir: Path) -> None:
+    """Every skill carries the Plain writing note, and no skill file uses the listed figurative wording."""
+    skills_dir = plugin_dir / "skills"
+    if not skills_dir.is_dir():
+        return
+    for path in sorted(skills_dir.rglob("*.md")):
+        rel = path.relative_to(ROOT)
+        text = path.read_text(encoding="utf-8")
+        if path.name == "SKILL.md" and PLAIN_WRITING_NOTE not in text:
+            errors.append(f"{rel}: missing the canonical Plain writing note")
+        for n, line in enumerate(text.splitlines(), 1):
+            m = FIGURATIVE_RE.search(line)
+            if m:
+                errors.append(f"{rel}:{n}: figurative wording '{m.group(0)}' — use the literal verb")
+
+
 def check_changelog(version: str) -> None:
     """CHANGELOG.md is the source of truth: its newest heading must name the manifest version."""
     path = ROOT / "CHANGELOG.md"
@@ -263,6 +305,7 @@ def main() -> int:
             continue
         check_plugin(plugin_dir, version)
         check_product_root(plugin_dir)
+        check_plain_writing(plugin_dir)
     check_shared_skills_sync()
     check_changelog(version)
     check_release_tag(version)

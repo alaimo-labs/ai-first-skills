@@ -7,6 +7,8 @@ description: How to design survey questionnaires and analyze their results — q
 
 Surveys quantify what interviews discovered. They answer "how many / how much / which segment" — never "why". A survey written before any qualitative work usually measures the team's assumptions with false precision; when that's the situation, say so and suggest interviews first.
 
+**Plain writing.** Write every deliverable in plain, literal words. Use the literal verb for what a file, an assumption, a person, or a number does: a file is saved, kept, read, or cited; an assumption is confirmed or contradicted; a feature belongs to an opportunity. Use no metaphors, no personification, and no sayings. When a phrase of this skill has no literal equivalent in the output language, say what it means instead of translating it word by word. State each claim directly: do not build a sentence on a contrast ("it is not X, it is Y") and do not close a section with a memorable phrase. Use one name for each thing in the whole file. Put one idea in each sentence, and split a sentence instead of joining ideas with a dash or a semicolon. Keep every word that says how sure the evidence is (`may`, `assumption`, a provenance label): plain wording never turns an assumption into a fact and never adds a fact the evidence does not give. When the output is in Spanish, write neutral Spanish and address the reader as "tú" ("confirma", "divide"): never "usted" ("confirme") and never voseo ("confirmá", "dividí"), also when the user writes with voseo. In Spanish, an "assumption" is a "supuesto", never a "creencia" or an "asunción"; the `assumption` label stays in English like every fixed token. Quotes and verbatims stay as they were said, and a persona or a stakeholder speaking in character speaks as that person would.
+
 ## Language
 
 Write the questionnaire and analysis in the language of the conversation — and, if different, in the language the respondents will read.
@@ -35,7 +37,7 @@ Same chain as interviews: 2–4 learning goals (from assumptions, synthetic insi
 
 ### Distributing the survey
 
-A questionnaire without a distribution plan is a document, not an instrument. The plan lives in the same file, in the **Distribution** section, and follows the same standard as the recruitment plan of the `interview-guides` skill:
+A questionnaire needs a distribution plan before it can be used. The plan is written in the same file, in the **Distribution** section, and follows the same standard as the recruitment plan of the `interview-guides` skill:
 
 - **Named channels.** Own customer base, a named email list, a named community, a named LinkedIn group, a panel. Never "social media" or "my network".
 - **Who each channel reaches, and its bias.** Per channel: which segment or persona it reaches and whom it over- or under-represents. An own channel (customers, followers, the product's community) over-represents people who are already satisfied — say it in the table, don't discover it in the analysis. If only own channels are listed, add one that reaches whom they don't.
@@ -80,14 +82,14 @@ The `> Goal:` annotations are for the team, not the respondent — strip them wh
 ## Analyzing the results
 
 - **Report the denominator first.** n, response rate if known, and how respondents were recruited — read from the design file's Distribution section when it has one (channels, reach, target n), asked otherwise — every claim inherits these limits. With reach known and the channel in the export, report the response rate per channel. With n < 30 per segment, report patterns as directional, never as percentages with confidence.
-- **Cut by channel when the export carries it.** A strong difference between channels is a finding about the sample before it is a finding about the segment — say so, and weigh the channel that over-represents the satisfied accordingly.
+- **Cut by channel when the export carries it.** A strong difference between channels is a finding about the sample before it is a finding about the segment — say so, and discount the channel that over-represents the satisfied.
 - **Closed questions:** distribution per question, then cut by the segments that matter (from screening/demographic questions). A difference between segments is the finding; an overall average usually hides it.
 - **Open-ends:** code them like interview data — group responses into recurring themes, count mentions per theme, keep 1–2 verbatim quotes per theme as evidence.
 - **Map back to goals.** Structure the analysis by learning goal, not by question order: what did we believe, what did the data show, what's the decision.
-- **List the opt-ins.** When the design carried the screening + opt-in block, close with the recruitment pool: who accepted a conversation, tagged by whether their answers confirm or contradict the beliefs at stake — interviews should go first to the ones who contradict.
+- **List the opt-ins.** When the design carried the screening + opt-in block, close with the recruitment pool: who accepted a conversation, tagged by whether their answers confirm or contradict the assumptions at stake — interviews should go first to the ones who contradict.
 - **Honesty over neatness.** Surveys say *what*, not *why* — flag every "why" the data raises as a candidate for follow-up interviews. Note self-selection and wording limitations where they bite.
 
-Insights extracted from survey data follow the same quality bar as the `insight-extraction` skill: actionable, grounded (in numbers or quotes), prioritized.
+Insights extracted from survey data follow the same quality bar as the `insight-extraction` skill: actionable, based on evidence (numbers or quotes), prioritized.
 
 ## Anti-patterns
 

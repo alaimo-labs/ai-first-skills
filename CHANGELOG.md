@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.1.0 — 2026-12-21
+
+**Plain, literal writing in every skill, and one name for assumptions.** Nothing breaks: tags, paths, and skill names are unchanged, and repos written with v2.0.0 are read as before.
+
+- **A canonical Plain writing note in every skill.** Deliverables are written in plain, literal words: the literal verb for what a file, an assumption, a person, or a number does; no metaphors, personification, or sayings; each claim stated directly; one name for each thing; one idea in each sentence. Words that say how sure the evidence is are never removed. Quotes, verbatims, and in-character speech of personas and stakeholders are the exception.
+- **The skills themselves are written the same way.** The agent copies the register of the skill it reads, and a figurative English verb became a metaphor once translated. About 200 phrases were replaced with the literal verb ("is stored in", "belongs to", "if false, makes it fail", "takes precedence"), including the location declaration and the `tree.md` template, which are copied into user repos.
+- **"Assumption" replaces "belief" everywhere.** It is the term the product literature uses. Files written before this version call them "beliefs" in whatever language they use; `product-layout` says they are the same list and keeps the existing heading unless the user asks to rename it. The `assumption` label stays a fixed English token.
+- **Spanish output.** Neutral Spanish that addresses the reader as "tú", never "usted" and never voseo, also when the user writes with voseo. An assumption is a "supuesto".
+- **English-only skill files.** The Spanish labels and headings that were hardcoded in `secondary-research` and `start-product` are now English; the output follows the language of the conversation.
+- **Validator.** `ci-validate.py` checks the Plain writing note verbatim in every `SKILL.md` and rejects a short list of figurative wording in skill files.
+
 ## v2.0.0 — 2026-11-28
 
 **Breaking: the layout of the product artifacts changes.** Repos written with v1.x keep working once migrated with `/migrate-layout` (below); until then the skills read them but do not write into them.

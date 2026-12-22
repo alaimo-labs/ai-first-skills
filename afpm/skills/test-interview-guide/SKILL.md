@@ -1,6 +1,6 @@
 ---
 name: test-interview-guide
-description: Pretest an interview guide by running it against a synthetic persona — surfaces speculation, leading questions, dead ends, and coverage gaps in the guide, then revises it
+description: Pretest an interview guide by running it against a synthetic persona — finds speculation, leading questions, dead ends, and coverage gaps in the guide, then revises it
 argument-hint: "[guide file; defaults to the most recent] [persona name; defaults to the guide's participant profile]"
 disable-model-invocation: true
 ---
@@ -13,13 +13,15 @@ Follow the pretesting section of the `interview-guides` skill for what counts as
 
 Input: $ARGUMENTS
 
-**Product root.** `docs/product/` is the default location, not a fixed path. Before reading or writing, resolve the real root: a location declared in the repo's `CLAUDE.md` or `AGENTS.md` wins, then an existing `docs/product/`, then an existing `product/` at the repo root; with none, create `docs/product/` on first write. Read every `docs/product/…` path in this skill against that root. If the root is still in the flat v1 layout (`specs/`, `insights/`, `interviews/`… directly under it, or dated files directly inside `opportunities/`), say so in one line and suggest `/migrate-layout` before writing anything. After saving a file under `opportunities/` or `features/`, refresh `tree.md`. Details in the `product-layout` skill.
+**Product root.** `docs/product/` is the default location, not a fixed path. Before reading or writing, resolve the real root: a location declared in the repo's `CLAUDE.md` or `AGENTS.md` takes precedence, then an existing `docs/product/`, then an existing `product/` at the repo root; with none, create `docs/product/` on first write. Read every `docs/product/…` path in this skill against that root. If the root is still in the flat v1 layout (`specs/`, `insights/`, `interviews/`… directly under it, or dated files directly inside `opportunities/`), say so in one line and suggest `/migrate-layout` before writing anything. After saving a file under `opportunities/` or `features/`, refresh `tree.md`. Details in the `product-layout` skill.
+
+**Plain writing.** Write every deliverable in plain, literal words. Use the literal verb for what a file, an assumption, a person, or a number does: a file is saved, kept, read, or cited; an assumption is confirmed or contradicted; a feature belongs to an opportunity. Use no metaphors, no personification, and no sayings. When a phrase of this skill has no literal equivalent in the output language, say what it means instead of translating it word by word. State each claim directly: do not build a sentence on a contrast ("it is not X, it is Y") and do not close a section with a memorable phrase. Use one name for each thing in the whole file. Put one idea in each sentence, and split a sentence instead of joining ideas with a dash or a semicolon. Keep every word that says how sure the evidence is (`may`, `assumption`, a provenance label): plain wording never turns an assumption into a fact and never adds a fact the evidence does not give. When the output is in Spanish, write neutral Spanish and address the reader as "tú" ("confirma", "divide"): never "usted" ("confirme") and never voseo ("confirmá", "dividí"), also when the user writes with voseo. In Spanish, an "assumption" is a "supuesto", never a "creencia" or an "asunción"; the `assumption` label stays in English like every fixed token. Quotes and verbatims stay as they were said, and a persona or a stakeholder speaking in character speaks as that person would.
 
 ## Workflow
 
-1. **Resolve the guide.** A file in the arguments wins; otherwise take the most recent in `docs/product/evidence/interview-guides/`. If none exist, suggest `/design-interview` first and stop.
+1. **Resolve the guide.** A file in the arguments takes precedence; otherwise take the most recent in `docs/product/evidence/interview-guides/`. If none exist, suggest `/design-interview` first and stop.
 
-2. **Resolve the persona.** A name in the arguments wins; otherwise match the guide's participant profile against `docs/product/personas/` and say which one you picked and why. If nothing matches the profile, say so — a guide pretested against the wrong participant proves nothing — and ask the user to choose or to generate a fitting persona.
+2. **Resolve the persona.** A name in the arguments takes precedence; otherwise match the guide's participant profile against `docs/product/personas/` and say which one you picked and why. If nothing matches the profile, say so — a guide pretested against the wrong participant proves nothing — and ask the user to choose or to generate a fitting persona.
 
 3. **Load context** from `docs/product/overview.md` (or equivalent) and the persona file.
 
@@ -37,7 +39,7 @@ Input: $ARGUMENTS
 
 8. **Close** with:
    - an offer to re-run the pretest on the revision (a second pass catches defects the first round's fixes introduced);
-   - an offer to save the dry-run transcript — **off by default**. Say why: a transcript in `docs/product/evidence/interviews/` reads as evidence, and this one isn't. If the user wants it, save to `docs/product/evidence/interviews/{YYYY-MM-DD-HHMM}-pretest-{guide-slug}.md` with `source: synthetic` and `mode: pretest` in the header, and note it should not be fed to `/extract-insights`.
+   - an offer to save the dry-run transcript — **off by default**. Say why: a transcript in `docs/product/evidence/interviews/` reads as evidence, and this one isn't. If the user wants it, save to `docs/product/evidence/interviews/{YYYY-MM-DD-HHMM}-pretest-{guide-slug}.md` with `source: synthetic` and `mode: pretest` in the header, and note it should not be used as input for `/extract-insights`.
    - the honest limit, in two lines: this pretest catches structural defects — speculation, leading, redundancy, ordering, coverage. It cannot tell the user whether real people will understand the wording or open up, because a persona is more articulate and more cooperative than any real participant. A clean pretest means the guide is sound, not that it is validated.
 
 ## Rules
